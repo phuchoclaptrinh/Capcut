@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { FolderOpen, Layers, Plus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ClipboardList, FolderOpen, Layers, Plus, X, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,9 +13,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from "@/components/ui/textarea";
 import { useEditor } from "@/editor/use-editor";
 import {
 	EXPORT_FORMAT_VALUES,
@@ -26,8 +28,18 @@ import {
 	type ExportQuality,
 } from "@/export";
 import { DEFAULT_EXPORT_OPTIONS } from "@/export/defaults";
+import {
+	getFastBridge,
+	getFastIncompatibility,
+	runFastBatchExport,
+	stagingResolver,
+} from "@/batch/fast";
 import { MAX_CONCURRENCY, runBatchExport, type BatchItem } from "@/batch/run";
-import { findTemplateVideo, TITLE_PLACEHOLDER } from "@/batch/variant";
+import {
+	findTemplateVideo,
+	TITLE_PLACEHOLDER,
+	titleFromFileName,
+} from "@/batch/variant";
 import { generateUUID } from "@/utils/id";
 import { cn } from "@/utils/ui";
 
@@ -43,6 +55,8 @@ const CONCURRENCY_VALUES = Array.from(
 	(_, i) => i + 1,
 );
 const DEFAULT_CONCURRENCY = 2;
+/** ffmpeg mã hoá bằng GPU nhanh nhất khi chạy khoảng 3 video cùng lúc. */
+const DEFAULT_FAST_CONCURRENCY = 3;
 
 const STATUS_LABELS: Record<BatchItem["status"], string> = {
 	queued: "Đang chờ",
@@ -96,10 +110,19 @@ function BatchExportDialog({
 		findTemplateVideo({ tracks: e.scenes.getActiveScene().tracks }),
 	);
 	const activeProject = useEditor((e) => e.project.getActive());
+	const fastIncompatibility = useEditor((e) =>
+		getFastIncompatibility({ tracks: e.scenes.getActiveScene().tracks }),
+	);
+	const fastBridge = useMemo(() => (isOpen ? getFastBridge() : null), [isOpen]);
+	const canUseFast = !!fastBridge && !fastIncompatibility;
+	const [preferFast, setPreferFast] = useState(true);
+	const useFast = canUseFast && preferFast;
+	const [encoder, setEncoder] = useState<string | null>(null);
 	const [items, setItems] = useState<BatchItem[]>([]);
 	const [directory, setDirectory] = useState<FileSystemDirectoryHandle | null>(
 		null,
 	);
+	const [folder, setFolder] = useState<string | null>(null);
 	const [format, setFormat] = useState<ExportFormat>(
 		DEFAULT_EXPORT_OPTIONS.format,
 	);
@@ -114,24 +137,61 @@ function BatchExportDialog({
 	const cancelRef = useRef(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	const addFiles = (files: File[]) => {
-		const videos = files.filter(
-			(file) =>
-				file.type.startsWith("video/") ||
-				/\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name),
-		);
+	useEffect(() => {
+		if (!fastBridge) return;
+		fastBridge
+			.fast_info()
+			.then((info) => setEncoder(info.encoder))
+			.catch(() => setEncoder(null));
+	}, [fastBridge]);
+
+	// Hai chế độ chọn video/thư mục theo hai cách khác nhau nên đổi chế độ thì chọn lại
+	useEffect(() => {
+		setItems([]);
+		setDirectory(null);
+		setFolder(null);
+		setConcurrency(useFast ? DEFAULT_FAST_CONCURRENCY : DEFAULT_CONCURRENCY);
+	}, [useFast]);
+
+	const [titleList, setTitleList] = useState<string | null>(null);
+
+	const appendItems = (
+		next: Omit<BatchItem, "id" | "status" | "progress" | "title">[],
+	) =>
 		setItems((prev) => [
 			...prev.filter((item) => item.status === "queued"),
-			...videos.map((file) => ({
+			...next.map((item) => ({
+				...item,
+				title: titleFromFileName({ name: item.name }),
 				id: generateUUID(),
-				file,
 				status: "queued" as const,
 				progress: 0,
 			})),
 		]);
-	};
+
+	const addFiles = (files: File[]) =>
+		appendItems(
+			files
+				.filter(
+					(file) =>
+						file.type.startsWith("video/") ||
+						/\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name),
+				)
+				.map((file) => ({ name: file.name, file })),
+		);
 
 	const pickVideos = async () => {
+		if (useFast && fastBridge) {
+			try {
+				const videos = await fastBridge.fast_pick_videos();
+				appendItems(videos.map((video) => ({ name: video.name, video })));
+			} catch (error) {
+				toast.error("Không đọc được video", {
+					description: error instanceof Error ? error.message : String(error),
+				});
+			}
+			return;
+		}
 		if (!window.showOpenFilePicker) {
 			fileInputRef.current?.click();
 			return;
@@ -148,6 +208,11 @@ function BatchExportDialog({
 	};
 
 	const pickDirectory = async () => {
+		if (useFast && fastBridge) {
+			const picked = await fastBridge.fast_pick_folder();
+			if (picked) setFolder(picked);
+			return;
+		}
 		if (!window.showDirectoryPicker) {
 			toast.error("Trình duyệt này không hỗ trợ chọn thư mục để lưu");
 			return;
@@ -164,28 +229,76 @@ function BatchExportDialog({
 			prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
 		);
 
+	const setTitle = ({ id, title }: { id: string; title: string }) =>
+		update({ id, patch: { title } });
+
+	/** Dán danh sách tiêu đề: dòng thứ n cho video chờ xuất thứ n, dòng trống giữ nguyên. */
+	const applyTitleList = () => {
+		const lines = (titleList ?? "").split(/\r?\n/);
+		let n = 0;
+		setItems((prev) =>
+			prev.map((item) => {
+				if (item.status !== "queued") return item;
+				const line = lines[n++]?.trim();
+				return line ? { ...item, title: line } : item;
+			}),
+		);
+		setTitleList(null);
+	};
+
+	const openTitleList = () =>
+		setTitleList(
+			items
+				.filter((item) => item.status === "queued")
+				.map((item) => item.title)
+				.join("\n"),
+		);
+
+	const destinationName = useFast
+		? folder
+		: (directory?.name ?? null);
+
 	const start = async () => {
-		if (!directory || !activeProject) return;
+		if (!destinationName || !activeProject) return;
 		const queued = items.filter((item) => item.status === "queued");
+		const options = {
+			format: useFast ? ("mp4" as const) : format,
+			quality,
+			fps: activeProject.settings.fps,
+			includeAudio,
+		};
 		cancelRef.current = false;
 		setIsRunning(true);
 		try {
-			await runBatchExport({
-				editor,
-				items: queued,
-				directory,
-				options: {
-					format,
-					quality,
-					fps: activeProject.settings.fps,
-					includeAudio,
-				},
-				concurrency,
-				onUpdate: update,
-				isCancelled: () => cancelRef.current,
-			});
+			if (useFast && fastBridge && folder) {
+				await runFastBatchExport({
+					context: {
+						tracks: editor.scenes.getActiveScene().tracks,
+						settings: activeProject.settings,
+						mediaAssets: editor.media.getAssets(),
+					},
+					resolveMediaPath: stagingResolver({ bridge: fastBridge }),
+					bridge: fastBridge,
+					items: queued,
+					folder,
+					options,
+					parallel: concurrency,
+					onUpdate: update,
+					isCancelled: () => cancelRef.current,
+				});
+			} else if (directory) {
+				await runBatchExport({
+					editor,
+					items: queued,
+					directory,
+					options,
+					concurrency,
+					onUpdate: update,
+					isCancelled: () => cancelRef.current,
+				});
+			}
 			if (!cancelRef.current)
-				toast.success(`Đã xuất xong vào thư mục “${directory.name}”`);
+				toast.success(`Đã xuất xong vào thư mục “${destinationName}”`);
 		} catch (error) {
 			toast.error("Xuất hàng loạt thất bại", {
 				description: error instanceof Error ? error.message : String(error),
@@ -213,13 +326,40 @@ function BatchExportDialog({
 							Project này là <b>mẫu</b>. Video <b>{templateVideo.name}</b> trên
 							track chính sẽ được thay bằng từng video bạn chọn; chữ, logo, hiệu
 							ứng kéo dài tới hết video sẽ tự co giãn theo. Chữ có{" "}
-							<code>{TITLE_PLACEHOLDER}</code> sẽ thành tên video.
+							<code>{TITLE_PLACEHOLDER}</code> sẽ thành tiêu đề của từng video
+							(sửa được bên dưới), tiêu đề cũng là tên file xuất ra.
 						</p>
 					) : (
 						<p className="text-destructive text-sm">
 							Project chưa có video nào trên track chính. Hãy thêm một video mẫu
 							(video này sẽ được thay bằng từng video bạn chọn).
 						</p>
+					)}
+
+					{fastBridge && templateVideo && (
+						<div className="flex flex-col gap-1 rounded-md border p-3">
+							<div className="flex items-center gap-2">
+								<Checkbox
+									id="batch-fast"
+									checked={useFast}
+									onCheckedChange={(checked) => setPreferFast(!!checked)}
+									disabled={isRunning || !canUseFast}
+								/>
+								<Label htmlFor="batch-fast" className="flex items-center gap-1">
+									<Zap className="size-3.5" /> Xuất nhanh bằng ffmpeg
+									{encoder && (
+										<span className="text-muted-foreground font-normal">
+											({encoder})
+										</span>
+									)}
+								</Label>
+							</div>
+							<p className="text-muted-foreground text-xs">
+								{canUseFast
+									? "Nhanh hơn khoảng 2 lần. Chữ, logo, ảnh do OpenCut vẽ; video được ghép và mã hoá bằng GPU. Chỉ xuất MP4."
+									: `Không dùng được cho project này: ${fastIncompatibility} Sẽ xuất bằng OpenCut.`}
+							</p>
+						</div>
 					)}
 
 					<div className="flex flex-col gap-2">
@@ -234,6 +374,16 @@ function BatchExportDialog({
 								>
 									<Plus className="size-3.5" /> Chọn video…
 								</Button>
+								{!isRunning && queuedCount > 0 && (
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={openTitleList}
+										title="Dán nhiều tiêu đề, mỗi dòng một video"
+									>
+										<ClipboardList className="size-3.5" /> Dán tiêu đề
+									</Button>
+								)}
 								{!isRunning && items.length > 0 && (
 									<Button
 										variant="ghost"
@@ -256,7 +406,34 @@ function BatchExportDialog({
 								}}
 							/>
 						</div>
-						<div className="flex max-h-64 flex-col gap-1 overflow-y-auto rounded-md border p-1">
+						{titleList !== null && (
+							<div className="flex flex-col gap-2 rounded-md border p-2">
+								<p className="text-muted-foreground text-xs">
+									Mỗi dòng là tiêu đề của một video, theo đúng thứ tự trong danh
+									sách ({queuedCount} video). Dòng trống thì giữ tiêu đề cũ.
+								</p>
+								<Textarea
+									value={titleList}
+									onChange={(e) => setTitleList(e.target.value)}
+									rows={Math.min(8, Math.max(3, queuedCount))}
+									className="resize-y font-mono text-xs"
+									autoFocus
+								/>
+								<div className="flex justify-end gap-2">
+									<Button
+										variant="ghost"
+										size="sm"
+										onClick={() => setTitleList(null)}
+									>
+										Huỷ
+									</Button>
+									<Button size="sm" onClick={applyTitleList}>
+										Áp dụng
+									</Button>
+								</div>
+							</div>
+						)}
+						<div className="flex max-h-80 flex-col gap-1 overflow-y-auto rounded-md border p-1">
 							{items.length === 0 && (
 								<p className="text-muted-foreground p-3 text-center text-sm">
 									Chưa chọn video nào. Có thể chọn nhiều file cùng lúc (giữ
@@ -271,9 +448,9 @@ function BatchExportDialog({
 									<div className="flex items-center gap-2 text-sm">
 										<span
 											className="min-w-0 flex-1 truncate"
-											title={item.file.name}
+											title={item.video?.path ?? item.name}
 										>
-											{item.file.name}
+											{item.name}
 										</span>
 										<span
 											className={cn(
@@ -303,6 +480,24 @@ function BatchExportDialog({
 											</button>
 										)}
 									</div>
+									{item.status === "queued" && !isRunning ? (
+										<Input
+											value={item.title}
+											onChange={(e) =>
+												setTitle({ id: item.id, title: e.target.value })
+											}
+											placeholder={titleFromFileName({ name: item.name })}
+											className="h-7 text-xs"
+											aria-label={`Tiêu đề cho ${item.name}`}
+										/>
+									) : (
+										<p
+											className="text-muted-foreground truncate text-xs"
+											title={item.title}
+										>
+											Tiêu đề: {item.title || titleFromFileName({ name: item.name })}
+										</p>
+									)}
 									{(item.status === "exporting" ||
 										item.status === "preparing") && (
 										<Progress value={item.progress * 100} className="h-1" />
@@ -322,8 +517,11 @@ function BatchExportDialog({
 
 					<div className="flex items-center gap-2">
 						<Label className="shrink-0">Lưu vào</Label>
-						<span className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
-							{directory ? directory.name : "Chưa chọn thư mục"}
+						<span
+							className="text-muted-foreground min-w-0 flex-1 truncate text-sm"
+							title={destinationName ?? undefined}
+						>
+							{destinationName ?? "Chưa chọn thư mục"}
 						</span>
 						<Button
 							variant="outline"
@@ -336,7 +534,7 @@ function BatchExportDialog({
 					</div>
 
 					<div className="flex flex-wrap gap-x-6 gap-y-3">
-						<div className="flex flex-col gap-2">
+						<div className={cn("flex flex-col gap-2", useFast && "hidden")}>
 							<Label>Định dạng</Label>
 							<RadioGroup
 								value={format}
@@ -419,7 +617,10 @@ function BatchExportDialog({
 					<Button
 						onClick={start}
 						disabled={
-							isRunning || !templateVideo || !directory || queuedCount === 0
+							isRunning ||
+							!templateVideo ||
+							!destinationName ||
+							queuedCount === 0
 						}
 					>
 						{isRunning ? "Đang xuất…" : `Xuất ${queuedCount} video`}

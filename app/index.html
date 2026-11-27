@@ -32,6 +32,7 @@
   .tabs button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   main { margin: 0 auto; padding: 24px 16px 60px; max-width: 780px; }
   main.wide { max-width: none; padding: 14px 16px 30px; }
+  main.mid { max-width: 1180px; }
   h2 { font-size: 15px; margin: 0; }
   h3 { font-size: 12px; margin: 0 0 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
@@ -40,7 +41,10 @@
     background: var(--input); border: 1px solid var(--line); border-radius: 10px; outline: none; }
   input[type=text]:focus, input[type=number]:focus, textarea:focus { border-color: var(--accent); }
   textarea { resize: vertical; }
-  #url { flex: 1; resize: none; padding: 11px 13px; line-height: 1.4; max-height: 160px; }
+  #url { flex: 1; resize: none; padding: 10px 13px; line-height: 22px; height: 44px; max-height: 160px; overflow-y: hidden; }
+  .url-row { align-items: flex-start; }
+  .url-row > button { height: 44px; }
+  .url-hint { margin-top: 6px; }
   input[type=number] { width: 80px; }
   input[type=color] { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; flex-shrink: 0; }
   input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
@@ -202,6 +206,124 @@
     .opts > .lbl { margin-top: 8px; }
     .preview img { width: 112px; }
   }
+  .fb-connect { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px; }
+  .fb-connect summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .fb-connect ol { margin: 8px 0 0; padding-left: 20px; }
+  .fb-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; }
+  .fb-page { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; min-width: 0; }
+  .fb-page.on { border-color: var(--accent); background: var(--accent-soft); }
+  .fb-page img, .fb-page .ph { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; background: var(--track); object-fit: cover; }
+  .fb-page .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .fb-page .nm b, .fb-page .nm .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .fb-page .nm .muted { font-size: 11px; }
+  .files .f.fb-file { display: block; }
+  .fb-file textarea { width: 100%; margin-top: 6px; font-size: 13px; }
+  input[type=datetime-local] { font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--input); color: var(--text); }
+  .fb-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+  .fb-layout > .card { margin: 0; }
+  #fbPanel .opts > .seg { justify-self: start; }
+  .fb-side { padding: 12px; position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow-y: auto; }
+  .fb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid transparent; background: transparent; padding: 7px 8px; margin-bottom: 2px; }
+  .fb-item.on { background: var(--accent-soft); border-color: var(--accent); }
+  .fb-item img, .fb-item .ph, .fb-ph img, .fb-ph .ph { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; background: var(--track); object-fit: cover; }
+  .fb-item .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .fb-item .nm b, .fb-item .nm .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .fb-item .nm .muted { font-size: 11px; }
+  .fb-item .cnt { background: var(--accent); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
+  .fb-ph { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .fb-ph img, .fb-ph .ph { width: 44px; height: 44px; }
+  .warn { color: var(--err); font-size: 13px; }
+  @media (max-width: 760px) { .fb-layout { grid-template-columns: 1fr; } .fb-side { position: static; max-height: 260px; } }
+  .oct-empty { border: 1px dashed var(--line); border-radius: 12px; padding: 12px 16px; }
+  .oct-empty ol { margin: 6px 0 0; padding-left: 20px; }
+  .files .f.oct-file { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 10px 0; }
+  #files { max-height: 70vh; }
+  .oct-body { min-width: 0; }
+  .oct-thumb { position: relative; width: 128px; height: 72px; border-radius: 6px; overflow: hidden; cursor: pointer;
+    background: var(--track); border: 0; padding: 0; display: block; }
+  .oct-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .oct-thumb .dur { position: absolute; right: 4px; bottom: 4px; padding: 0 4px; border-radius: 3px; font-size: 11px;
+    line-height: 16px; background: rgba(0,0,0,.72); color: #fff; }
+  .oct-thumb .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff; opacity: 0; background: rgba(0,0,0,.25); transition: opacity .15s; }
+  .oct-thumb:hover .play, .oct-thumb:focus-visible .play { opacity: 1; }
+  .oct-thumb .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); }
+  .oct-player { grid-column: 1 / -1; margin-top: 8px; }
+  .oct-player video { display: block; width: 100%; max-height: 300px; background: #000; border-radius: 6px; }
+  .oct-player .muted { font-size: 12px; margin-top: 4px; }
+  .oct-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .oct-top .oct-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .oct-top .oct-name b { color: var(--text); font-size: 14px; margin-right: 2px; }
+  .oct-cut { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .oct-cut .mark { width: 84px; } .oct-cut .ok { color: var(--ok); } .oct-cut .bad { color: var(--err); }
+  .oct-file textarea.oct-t { display: block; width: 100%; box-sizing: border-box; resize: none; field-sizing: content;
+    min-height: 0; padding: 7px 10px; font: inherit; font-size: 14px; line-height: 1.45; }
+  :root { --series-1: #2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { --series-1: #3987e5; } }
+  input[type=date] { padding: 7px 10px; font: inherit; font-size: 14px; color: var(--text); background: var(--input);
+    border: 1px solid var(--line); border-radius: 10px; color-scheme: light dark; }
+  .inc-filters { margin-top: 6px; gap: 10px; }
+  .inc-cur { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; }
+  .inc-status { margin-top: 10px; }
+  .inc-warn { margin-top: 10px; border: 1px solid var(--err); border-radius: 10px; padding: 4px 14px; font-size: 14px; }
+  .inc-warn p { margin: 8px 0; }
+  .inc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .inc-kpi { margin-bottom: 16px; padding: 14px 16px; }
+  .inc-kpi .v { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 2px 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .inc-kpi .s { font-size: 12px; }
+  .inc-kpi .up { color: var(--ok); font-weight: 600; } .inc-kpi .down { color: var(--err); font-weight: 600; }
+  .inc-chart { position: relative; margin-top: 8px; overflow: hidden; }
+  .inc-chart svg { display: block; width: 100%; height: auto; }
+  .inc-chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .inc-chart .g { stroke: var(--line); stroke-width: 1; } .inc-chart .g.base { stroke: var(--muted); }
+  .inc-chart .bar { fill: var(--series-1); }
+  .inc-chart .hit { fill: transparent; } .inc-chart .hit.on { fill: var(--text); fill-opacity: .06; }
+  .inc-tip { position: absolute; top: 4px; transform: translateX(-50%); background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; }
+  .inc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .inc-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .inc-row:last-child { border-bottom: none; }
+  .inc-row img, .inc-row .ph { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--track); flex-shrink: 0; }
+  .inc-row .nm { flex: 1; min-width: 0; }
+  .inc-row .t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inc-row .bar { height: 6px; background: var(--track); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .inc-row .bar i { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+  .inc-row .amt { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .inc-row .amt .muted { font-size: 12px; }
+  .inc-tag { display: inline-block; font-size: 11px; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 0 7px; margin-left: 4px; font-weight: 400; vertical-align: 1px; }
+  .inc-tag.warn { border-color: var(--err); color: var(--err); }
+  .inc-tag.app { border-color: var(--accent); color: var(--accent); }
+  .inc-scroll { max-height: 460px; overflow: auto; }
+  .inc-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .inc-t th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); }
+  .inc-t td { padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .inc-t .r { text-align: right; }
+  .inc-t td.vt { white-space: normal; min-width: 240px; }
+  .inc-t a { color: var(--text); text-decoration: none; } .inc-t a:hover { color: var(--accent); text-decoration: underline; }
+  .inc-add { gap: 8px; }
+  @media (max-width: 900px) { .inc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inc-grid { grid-template-columns: 1fr; } }
+  .oct-file input.cut { flex: 0 0 64px !important; width: 64px; min-width: 0; box-sizing: border-box; padding: 4px 8px; font-size: 12px; text-align: right; }
+  .intro-ed { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .intro-ed video { display: block; width: 100%; max-height: 260px; background: #000; border-radius: 10px; margin: 10px 0 4px; }
+  .intro-ed video { cursor: pointer; }
+  .trim-head { margin: 8px 0 6px; }
+  .trim { position: relative; height: 72px; margin: 0 16px; border-radius: 10px; background: #111; touch-action: none; user-select: none; cursor: pointer; }
+  .trim-thumbs { position: absolute; inset: 0; display: flex; opacity: .75; overflow: hidden; border-radius: 10px; }
+  .trim-thumbs img, .trim-thumbs i { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+  .trim-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: normal; }
+  .trim-dim { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.6); pointer-events: none; }
+  .trim-sel { position: absolute; top: 0; bottom: 0; border: 3px solid var(--series-1, #2a78d6); border-left-width: 0; border-right-width: 0;
+    box-sizing: border-box; cursor: grab; background: rgba(42,120,214,.08); }
+  .trim-sel:active { cursor: grabbing; }
+  .trim-h { position: absolute; top: -3px; bottom: -3px; width: 16px; background: var(--series-1, #2a78d6); cursor: ew-resize; outline: none; }
+  .trim-h.l { left: -14px; border-radius: 8px 0 0 8px; } .trim-h.r { right: -14px; border-radius: 0 8px 8px 0; }
+  .trim-h::after { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 22px; margin-top: -11px; border-left: 2px solid #fff; border-right: 2px solid #fff; box-sizing: border-box; }
+  .trim-h:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,.7); }
+  .trim-play { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.8); pointer-events: none; }
+  .trim-ticks { position: relative; height: 18px; margin: 0 16px; font-size: 11px; color: var(--muted); }
+  .trim-ticks span { position: absolute; transform: translateX(-50%); }
+  .trim-ticks span:first-child { transform: none; } .trim-ticks span:last-child { transform: translateX(-100%); }
+  .trim-info { margin-top: 4px; gap: 6px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -209,8 +331,9 @@
   <h1><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14"/></svg></span>YT Downloader</h1>
   <nav class="tabs" id="tabs">
     <button data-tab="download">Tải video</button>
-    <button data-tab="editor">Mẫu chỉnh sửa</button>
     <button data-tab="export">Xuất hàng loạt</button>
+    <button data-tab="facebook">Đăng Facebook</button>
+    <button data-tab="income">Thu nhập</button>
   </nav>
   <button class="primary" id="ocBtn" style="margin-left:auto" title="Mở trình chỉnh sửa video OpenCut (giống CapCut)">✂ Chỉnh sửa video (OpenCut)</button>
 </header>
@@ -219,11 +342,12 @@
   <!-- ======================= TẢI VIDEO ======================= -->
   <div id="tab-download">
     <section class="card">
-      <div class="row" style="align-items:flex-start">
-        <textarea id="url" rows="1" placeholder="Dán link YouTube, TikTok, Facebook… (dán nhiều link, mỗi dòng một link, để tải hàng loạt)"></textarea>
+      <div class="row url-row">
+        <textarea id="url" rows="1" placeholder="Dán link video YouTube, TikTok, Facebook…"></textarea>
         <button id="pasteBtn" title="Dán từ clipboard">Dán</button>
         <button id="infoBtn">Xem thông tin</button>
       </div>
+      <div class="muted url-hint">Tải hàng loạt: dán nhiều link, mỗi dòng một link (Enter để xuống dòng), rồi bấm “Tải xuống”.</div>
       <div id="msg" class="msg"></div>
       <div id="preview" class="preview">
         <img id="thumb" alt="">
@@ -259,10 +383,6 @@
 
         <div class="lbl video-only">Phụ đề</div>
         <div class="video-only"><label class="check"><input id="subs" type="checkbox"> Kèm phụ đề tiếng Việt / tiếng Anh (nếu có)</label></div>
-
-        <div class="lbl video-only">Áp mẫu</div>
-        <div class="video-only"><select id="afterTpl"></select>
-          <span class="muted"> tải xong tự xuất bản đã chỉnh vào thư mục xuất</span></div>
 
         <div class="lbl">Lưu vào</div>
         <div class="row">
@@ -343,20 +463,93 @@
     </section>
   </div>
 
-  <!-- ======================= XUẤT HÀNG LOẠT ======================= -->
+  <!-- ======================= XUẤT HÀNG LOẠT (mẫu OpenCut) ======================= -->
   <div id="tab-export" class="hidden">
     <section class="card">
-      <div class="opts">
+      <div class="jobs-head">
+        <h2>Mẫu</h2>
+        <div class="row">
+          <button class="small" id="octRefresh" title="Tải lại danh sách mẫu">Làm mới</button>
+          <button class="small primary" id="octNew">+ Tạo mẫu trong OpenCut</button>
+        </div>
+      </div>
+      <div id="octEmpty" class="hidden oct-empty">
+        <b>Chưa có mẫu nào.</b>
+        <ol class="muted">
+          <li>Bấm <b>“+ Tạo mẫu trong OpenCut”</b>, tạo project và thêm <b>một video bất kỳ</b> lên track chính làm video mẫu.</li>
+          <li>Thiết kế như bình thường: khung hình, chữ (gõ <code>{title}</code> để tự điền tiêu đề từng video), logo, ảnh, video phủ, nhạc…</li>
+          <li>Bấm <b>“Lưu làm mẫu”</b> ở góc trên OpenCut, đặt tên và thư mục xuất. Mẫu sẽ hiện ở đây.</li>
+        </ol>
+      </div>
+      <div class="opts" id="octOpts">
         <div class="lbl">Mẫu</div>
-        <div class="row"><select id="exTpl"></select> <button class="small" id="exEdit">Sửa mẫu</button></div>
+        <div class="row">
+          <select id="octSelect" style="flex:1;min-width:180px"></select>
+          <button class="small" id="octEdit" title="Mở project của mẫu trong OpenCut để sửa, rồi bấm “Lưu làm mẫu” lại">Sửa trong OpenCut</button>
+          <button class="small" id="octDel">Xoá</button>
+        </div>
+        <div class="lbl">Thông tin</div>
+        <div class="muted" id="octInfo"></div>
         <div class="lbl">Xuất vào</div>
         <div class="row">
-          <span id="exportDir" class="folder"></span>
-          <button class="small" id="pickExportBtn">Đổi…</button>
-          <button class="small" data-open-dir="export_dir">Mở</button>
+          <span id="octOut" class="folder"></span>
+          <button class="small" id="octPickOut">Đổi…</button>
+          <button class="small" id="octOpenOut">Mở</button>
         </div>
-        <div class="lbl">Render bằng</div>
-        <div class="muted" id="encoder">…</div>
+        <div class="lbl">Cắt intro</div>
+        <div class="row" id="octIntroRow">
+          <span class="muted" id="octIntroInfo" style="flex:1;min-width:200px"></span>
+          <button class="small" id="octIntroSet">Đặt intro mẫu…</button>
+          <button class="small hidden" id="octIntroClear">Bỏ</button>
+        </div>
+        <div class="lbl">Chất lượng</div>
+        <div><select id="octQuality">
+          <option value="medium">Vừa (file nhỏ)</option>
+          <option value="high">Cao</option>
+          <option value="very_high">Rất cao</option>
+        </select></div>
+      </div>
+      <div id="introEd" class="hidden intro-ed">
+        <div class="jobs-head"><b>Đặt intro mẫu</b>
+          <button class="small" id="introPick">Chọn video khác…</button></div>
+        <div class="muted">Kéo hai tay nắm ở hai đầu khung xanh cho khớp đoạn intro (kéo giữa khung để dời cả đoạn).
+          Sóng âm giúp thấy chỗ nhạc intro bắt đầu/kết thúc; khi kéo, video hiện đúng khung hình ở vị trí đó.
+          Khi xuất, app tìm đoạn intro này trong từng video và cắt bỏ tới hết intro. Video không có intro thì giữ nguyên.</div>
+        <video id="introVideo" preload="auto"></video>
+        <div class="muted" id="introName"></div>
+        <div class="row trim-head">
+          <div class="seg" id="trimZoom">
+            <button data-w="30">30 giây đầu</button><button data-w="60">1 phút</button>
+            <button data-w="180">3 phút</button><button data-w="600">10 phút</button>
+          </div>
+          <span class="muted" id="trimLoading"></span>
+        </div>
+        <div class="trim" id="trim">
+          <div class="trim-thumbs" id="trimThumbs"></div>
+          <canvas class="trim-wave" id="trimWave"></canvas>
+          <div class="trim-dim" id="trimDimL"></div><div class="trim-dim" id="trimDimR"></div>
+          <div class="trim-sel" id="trimSel">
+            <span class="trim-h l" id="trimH1" tabindex="0" title="Kéo để chọn chỗ intro bắt đầu (phím ← → để chỉnh 0,1 giây)"></span>
+            <span class="trim-h r" id="trimH2" tabindex="0" title="Kéo để chọn chỗ intro kết thúc (phím ← → để chỉnh 0,1 giây)"></span>
+          </div>
+          <div class="trim-play" id="trimPlay"></div>
+        </div>
+        <div class="trim-ticks" id="trimTicks"></div>
+        <div class="row trim-info">
+          <span>Bắt đầu <b id="trimA">0:00.0</b></span>
+          <button class="icon" data-nudge="a:-0.1" title="Lùi 0,1 giây">−</button><button class="icon" data-nudge="a:0.1" title="Tới 0,1 giây">+</button>
+          <span style="margin-left:10px">Kết thúc <b id="trimB">—</b></span>
+          <button class="icon" data-nudge="b:-0.1" title="Lùi 0,1 giây">−</button><button class="icon" data-nudge="b:0.1" title="Tới 0,1 giây">+</button>
+          <span class="muted" style="margin-left:10px">Intro dài <b id="trimLen">—</b></span>
+          <span style="flex:1"></span>
+          <button class="small" id="trimPlayBtn" title="Phát/dừng video (phím cách)">▶ Phát</button>
+          <button class="small primary" id="introPlay">▶ Nghe thử đoạn intro</button>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px">
+          <span class="muted" id="introMsg" style="flex:1"></span>
+          <button class="small ghost" id="introCancel">Huỷ</button>
+          <button class="small primary" id="introSave">Lưu intro mẫu</button>
+        </div>
       </div>
     </section>
     <section class="card">
@@ -364,11 +557,167 @@
         <h2 id="filesHead">Video cần xuất</h2>
         <div class="row">
           <button class="small" id="addFiles">+ Thêm video…</button>
+          <button class="small" id="addFolder">+ Cả thư mục…</button>
+          <button class="small hidden" id="detectIntros" title="Dò trước intro của từng video để kiểm tra/sửa số giây cắt">Dò intro</button>
+          <button class="small" id="pasteTitles" title="Sửa hoặc dán tiêu đề cho tất cả video cùng lúc, mỗi dòng một video">Sửa tiêu đề hàng loạt</button>
           <button class="small" id="clearFiles">Xoá hết</button>
+        </div>
+      </div>
+      <div id="titleList" class="hidden" style="margin-bottom:10px">
+        <div class="muted">Mỗi dòng là tiêu đề của một video, theo đúng thứ tự trong danh sách bên dưới. Dòng để trống thì giữ tiêu đề cũ.</div>
+        <textarea id="titleText" rows="6" style="width:100%"></textarea>
+        <div class="row" style="justify-content:flex-end">
+          <button class="small ghost" id="titleCancel">Huỷ</button>
+          <button class="small primary" id="titleApply">Áp dụng</button>
         </div>
       </div>
       <div class="files" id="files"></div>
       <button class="primary big" id="renderBtn">Xuất</button>
+    </section>
+  </div>
+
+  <!-- ======================= ĐĂNG FACEBOOK ======================= -->
+  <div id="tab-facebook" class="hidden">
+    <section class="card">
+      <div class="jobs-head">
+        <h2 id="fbAccHead">Tài khoản &amp; page</h2>
+        <div class="row">
+          <button class="small" id="fbManageToggle">Chọn page hiển thị</button>
+          <button class="small" id="fbConnectToggle">+ Kết nối tài khoản</button>
+        </div>
+      </div>
+      <div id="fbConnect" class="hidden fb-connect">
+        <details>
+          <summary>Cách lấy token (làm một lần)</summary>
+          <ol class="muted">
+            <li>Vào <b>developers.facebook.com</b> → My Apps → Create App, chọn trường hợp sử dụng về <i>quản lý Page</i> (nếu được hỏi loại app thì chọn <i>Business</i>). Chỉ cần để ở chế độ Development: vẫn đăng được lên page bạn làm quản trị.</li>
+            <li>Trong app: App settings → Basic, chép <b>App ID</b> và <b>App Secret</b> vào bên dưới (để token không hết hạn).</li>
+            <li>Mở <b>Graph API Explorer</b>, chọn app vừa tạo, User Token, thêm quyền
+              <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>pages_manage_posts</code>, <code>read_insights</code> (để xem thu nhập) → Generate Access Token, chọn tất cả page và cho phép mọi quyền.</li>
+            <li>Chép token dán vào ô dưới rồi bấm Kết nối. Có nhiều tài khoản thì kết nối lần lượt từng tài khoản.</li>
+          </ol>
+        </details>
+        <div class="opts" style="margin-top:12px">
+          <div class="lbl">App ID</div>
+          <input type="text" id="fbAppId" placeholder="Không bắt buộc, nên có">
+          <div class="lbl">App Secret</div>
+          <input type="text" id="fbAppSecret" placeholder="Không bắt buộc — đã lưu thì để trống" autocomplete="off">
+          <div class="lbl">User Access Token</div>
+          <textarea id="fbToken" rows="2" placeholder="Dán token từ Graph API Explorer"></textarea>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <span class="muted" id="fbConnectMsg" style="flex:1"></span>
+          <button id="fbConnectCancel" class="ghost">Huỷ</button>
+          <button class="primary" id="fbConnectBtn">Kết nối</button>
+        </div>
+      </div>
+      <div id="fbManage" class="hidden">
+        <div class="muted" style="margin:4px 0 8px">Tích những page muốn làm việc trong app. Page bỏ tích vẫn giữ kết nối, chỉ ẩn đi cho gọn.</div>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="fbPageSearch" placeholder="Tìm page…" style="flex:1">
+          <button class="small" id="fbShowAll">Hiện tất cả</button>
+          <button class="small" id="fbHideAll">Ẩn tất cả</button>
+          <button class="small primary" id="fbManageDone">Xong</button>
+        </div>
+        <div class="fb-pages" id="fbAllPages"></div>
+      </div>
+    </section>
+
+    <div class="fb-layout" id="fbLayout">
+      <section class="card fb-side">
+        <h3>Page</h3>
+        <div id="fbPageList"></div>
+      </section>
+      <section class="card fb-main" id="fbPanel"></section>
+    </div>
+
+    <section class="card">
+      <div class="row">
+        <div id="fbSummary" class="muted" style="flex:1;min-width:0"></div>
+        <button class="primary" id="fbPostAll">Đăng tất cả</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="jobs-head">
+        <h2>Tiến độ đăng</h2>
+        <div class="row">
+          <button class="small" id="fbCancelAll">Huỷ tất cả</button>
+          <button class="small" id="fbClear">Xoá mục đã xong</button>
+        </div>
+      </div>
+      <div id="fbJobs"><div class="muted">Chưa có bài nào.</div></div>
+    </section>
+  </div>
+
+  <!-- ======================= THU NHẬP ======================= -->
+  <div id="tab-income" class="hidden">
+    <section class="card">
+      <div class="jobs-head">
+        <h2>Thu nhập</h2>
+        <div class="row">
+          <button class="small" id="incExport" title="Thu nhập từng ngày theo page và nguồn, kèm khoản nhập tay">Xuất CSV theo ngày</button>
+          <button class="small" id="incExportVid" title="Thu nhập và lượt xem từng video">Xuất CSV video</button>
+          <button class="small primary" id="incRefresh">Cập nhật từ Facebook</button>
+        </div>
+      </div>
+      <div class="row inc-filters">
+        <div class="seg" id="incRange">
+          <button data-r="7">7 ngày</button><button data-r="30">30 ngày</button><button data-r="90">90 ngày</button>
+          <button data-r="month">Tháng này</button><button data-r="prev">Tháng trước</button>
+          <button data-r="year">Năm nay</button><button data-r="all">Tất cả</button>
+        </div>
+        <select id="incPage" title="Lọc theo page"></select>
+        <label class="muted inc-cur">Đơn vị
+          <select id="incCurrency" title="Facebook không ghi đơn vị tiền; thường là USD theo tài khoản nhận tiền">
+            <option>USD</option><option>VND</option><option>EUR</option><option>JPY</option><option>KRW</option>
+          </select></label>
+      </div>
+      <div id="incStatus" class="muted inc-status"></div>
+      <div id="incWarn" class="inc-warn hidden"></div>
+    </section>
+
+    <div class="inc-kpis" id="incKpis"></div>
+
+    <section class="card">
+      <div class="jobs-head"><h3 id="incChartTitle" style="margin:0">Thu nhập theo ngày</h3>
+        <button class="small ghost" id="incTableToggle">Xem dạng bảng</button></div>
+      <div id="incChart" class="inc-chart"></div>
+      <div id="incTable" class="hidden inc-scroll"></div>
+    </section>
+
+    <div class="inc-grid">
+      <section class="card"><h3>Theo page</h3><div id="incByPage"></div></section>
+      <section class="card"><h3>Theo nguồn</h3><div id="incBySource"></div></section>
+    </div>
+
+    <section class="card">
+      <div class="jobs-head">
+        <h3 style="margin:0">Video đăng trong khoảng đã chọn</h3>
+        <div class="row">
+          <label class="check muted"><input type="checkbox" id="incAppOnly"> Chỉ video đăng từ app</label>
+          <select id="incSort">
+            <option value="earn">Thu nhập cao nhất</option><option value="views">Lượt xem cao nhất</option>
+            <option value="rpm">Tiền / 1000 lượt xem</option><option value="new">Mới nhất</option>
+          </select>
+        </div>
+      </div>
+      <div class="muted" style="margin-bottom:6px">Thu nhập của video là tổng từ lúc đăng tới nay (Facebook chỉ cho số trọn đời của từng bài).</div>
+      <div id="incVideos" class="inc-scroll"></div>
+    </section>
+
+    <section class="card">
+      <h3>Khoản thu khác (nhập tay)</h3>
+      <div class="row inc-add">
+        <input type="date" id="incAddDate">
+        <input type="text" id="incAddSource" list="incSources" placeholder="Nguồn (YouTube, TikTok, tài trợ…)" style="flex:1;min-width:160px">
+        <input type="text" id="incAddAmount" placeholder="Số tiền" inputmode="decimal" style="width:120px">
+        <input type="text" id="incAddNote" placeholder="Ghi chú" style="flex:1;min-width:120px">
+        <button class="primary small" id="incAddBtn">Thêm</button>
+      </div>
+      <datalist id="incSources"></datalist>
+      <div class="muted" style="margin:6px 0">Nhập cùng đơn vị tiền với ô “Đơn vị” ở trên. Khoản nhập tay chỉ tính khi xem “Tất cả page”.</div>
+      <div id="incManual"></div>
     </section>
   </div>
 
@@ -384,7 +733,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const QUALITIES = [['best', 'Tốt nhất'], [2160, '4K (2160p)'], [1440, '1440p'], [1080, '1080p'],
+const QUALITIES = [['edit', '1080p H.264 (mượt khi chỉnh sửa)'], ['best', 'Tốt nhất'], [2160, '4K (2160p)'], [1440, '1440p'], [1080, '1080p'],
                    [720, '720p'], [480, '480p'], [360, '360p']];
 let settings = {}, info = null, infoUrl = '';
 let templates = [], fonts = [];
@@ -425,10 +774,15 @@ $('ocBtn').onclick = async () => {
 
 // ============================================================ Tabs
 function setTab(tab) {
+  if (tab === 'editor') tab = 'export';  // tab Mẫu chỉnh sửa đã ẩn
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  for (const t of ['download', 'editor', 'export']) $('tab-' + t).classList.toggle('hidden', t !== tab);
+  for (const t of ['download', 'editor', 'export', 'facebook', 'income']) $('tab-' + t).classList.toggle('hidden', t !== tab);
   $('main').classList.toggle('wide', tab === 'editor');
-  $('jobsCard').classList.toggle('hidden', tab === 'editor');
+  $('main').classList.toggle('mid', tab === 'facebook' || tab === 'income');
+  $('jobsCard').classList.toggle('hidden', tab === 'editor' || tab === 'facebook' || tab === 'income');
+  if (tab === 'facebook') fbShow(); else clearInterval(fbTimer);
+  if (tab === 'income') incShow(); else clearTimeout(inc.timer);
+  if (tab === 'export' && typeof loadOcTemplates === 'function') loadOcTemplates();
   if (tab !== 'editor') { $('fgv').pause(); }
   if (tab === 'editor') { if (!tpl && templates.length) loadTemplate(templates[0].id); else layoutStage(); }
   try { localStorage.setItem('tab', tab); } catch {}
@@ -444,9 +798,9 @@ function fillQualities(heights) {
   const cur = $('quality').value || String(settings.quality || 'best');
   const max = heights && heights.length ? heights[0] : Infinity;
   $('quality').innerHTML = QUALITIES
-    .filter(([v]) => v === 'best' || v <= max || (max < 360 && v === 360))
+    .filter(([v]) => typeof v === 'string' || v <= max || (max < 360 && v === 360))
     .map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  $('quality').value = [...$('quality').options].some(o => o.value === cur) ? cur : 'best';
+  $('quality').value = [...$('quality').options].some(o => o.value === cur) ? cur : 'edit';
 }
 
 const langName = (() => {
@@ -478,8 +832,11 @@ function setMode(mode) {
 const getUrls = () => $('url').value.split(/\s+/).filter(u => /^https?:\/\//i.test(u));
 
 function fitUrlBox() {
-  $('url').style.height = 'auto';
-  $('url').style.height = Math.min($('url').scrollHeight + 2, 160) + 'px';
+  const el = $('url');
+  el.style.height = '44px';  // cao một dòng, khớp với nút bên cạnh
+  const h = Math.min(el.scrollHeight + 2, 160);
+  el.style.height = Math.max(44, h) + 'px';
+  el.style.overflowY = el.scrollHeight + 2 > 160 ? 'auto' : 'hidden';  // chỉ hiện thanh cuộn khi quá dài
 }
 
 async function loadInfo() {
@@ -520,7 +877,7 @@ async function download() {
   const urls = getUrls();
   if (!urls.length) { $('url').focus(); showMsg($('url').value.trim() ? 'Link phải bắt đầu bằng http:// hoặc https://' : ''); return; }
   const common = {mode: settings.mode, quality: $('quality').value, audio_format: $('audioFormat').value,
-                  subs: $('subs').checked, outdir: settings.outdir, after_template: $('afterTpl').value};
+                  subs: $('subs').checked, outdir: settings.outdir};
   try {
     if (urls.length > 1) {
       for (const url of urls) await api('/api/download', {...common, url});
@@ -535,7 +892,6 @@ async function download() {
         title: title && audio_lang ? `${title} [${langSel.selectedOptions[0].text.replace(' (lồng tiếng)', '')}]` : title});
       if (langSel) settings.audio_lang = audio_lang;
     }
-    settings.after_template = common.after_template;
     $('url').value = ''; fitUrlBox(); info = null; $('preview').classList.remove('show'); fillLangs(null); showMsg('');
     refreshJobs();
   } catch (e) { showMsg('Lỗi: ' + e.message); }
@@ -544,7 +900,6 @@ async function download() {
 $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
 $('infoBtn').onclick = loadInfo;
 $('dlBtn').onclick = download;
-$('url').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); download(); } });
 $('url').addEventListener('input', fitUrlBox);
 $('url').addEventListener('paste', () => setTimeout(() => { fitUrlBox(); loadInfo(); }, 0));
 $('pasteBtn').onclick = async () => {
@@ -697,18 +1052,15 @@ $('undoBtn').onclick = undo; $('redoBtn').onclick = redo;
 function fillTemplateSelects() {
   const opts = templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const keep = (sel, val, extra) => { sel.innerHTML = extra + opts; sel.value = [...sel.options].some(o => o.value === val) ? val : sel.options[0]?.value || ''; };
-  keep($('afterTpl'), settings.after_template || '', '<option value="">Không áp mẫu</option>');
-  keep($('exTpl'), $('exTpl').value || (tpl && tpl.id) || '', templates.length ? '' : '<option value="">(chưa có mẫu)</option>');
   keep($('tplSelect'), tpl ? tpl.id : '', '');
   $('edMain').classList.toggle('hidden', !templates.length);
   $('noTpl').classList.toggle('hidden', !!templates.length);
-  renderFiles();
 }
 
 async function reloadTemplates() {
   const r = await api('/api/templates', {});
   templates = r.templates; setFonts(r.fonts);
-  $('encoder').textContent = r.encoder === 'CPU'
+  if ($('encoder')) $('encoder').textContent = r.encoder === 'CPU'
     ? 'CPU (GPU NVIDIA chưa dùng được — cập nhật driver NVIDIA để render nhanh hơn)' : r.encoder;
   fillTemplateSelects();
 }
@@ -1196,44 +1548,1070 @@ $('edExport').onclick = async () => {
   toast(`Đã đưa ${r.files.length} video vào hàng chờ xuất với mẫu “${tpl.name}”.`, true);
 };
 
-// ============================================================ Xuất hàng loạt
-let exportFiles = [];
-function renderFiles() {
-  $('files').innerHTML = exportFiles.length ? exportFiles.map((f, i) =>
-    `<div class="f"><span>${esc(baseName(f))}</span><button class="icon" data-rm="${i}">✕</button></div>`).join('')
-    : '<div class="empty">Bấm “+ Thêm video…” để chọn nhiều video cùng lúc (giữ Ctrl hoặc Shift khi chọn).</div>';
-  $('filesHead').textContent = `Video cần xuất (${exportFiles.length})`;
-  $('renderBtn').textContent = exportFiles.length ? `Xuất ${exportFiles.length} video` : 'Xuất';
-  $('renderBtn').disabled = !exportFiles.length || !$('exTpl').value;
+// ============================================================ Xuất hàng loạt (mẫu OpenCut)
+let ocTemplates = [], exportFiles = [];
+try { $('octQuality').value = localStorage.getItem('octQuality') || 'high'; } catch {}
+
+async function loadOcTemplates() {
+  try { ocTemplates = (await api('/api/oct/list', {})).templates; } catch (e) { ocTemplates = []; toast(e.message); }
+  fillOcTemplates();
 }
-$('addFiles').onclick = async () => {
-  const r = await api('/api/pick-videos', {});
-  for (const f of r.files) if (!exportFiles.includes(f)) exportFiles.push(f);
-  renderFiles();
+function curOct() { return ocTemplates.find(t => t.id === $('octSelect').value) || null; }
+function fillOcTemplates() {
+  const opts = ocTemplates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  let saved = ''; try { saved = localStorage.getItem('octCur') || ''; } catch {}
+  const cur = $('octSelect').value || saved;
+  $('octSelect').innerHTML = opts;
+  $('octSelect').value = ocTemplates.some(t => t.id === cur) ? cur : (ocTemplates[0] || {}).id || '';
+  $('octEmpty').classList.toggle('hidden', ocTemplates.length > 0);
+  $('octOpts').classList.toggle('hidden', !ocTemplates.length);
+  renderOctInfo(); renderFiles();
+}
+function renderOctInfo() {
+  const t = curOct();
+  if (!t) return;
+  try { localStorage.setItem('octCur', t.id); } catch {}
+  const size = t.width && t.height ? `${t.width}×${t.height}` : '';
+  const mode = t.fast ? 'xuất nhanh bằng ffmpeg + GPU' : `xuất bằng OpenCut (chậm hơn) — ${t.fast_reason}`;
+  const when = t.updated ? new Date(t.updated * 1000).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'}) : '';
+  $('octInfo').textContent = [size, mode, when && `lưu lúc ${when}`].filter(Boolean).join(' · ');
+  $('octOut').textContent = t.output_dir;
+  const it = t.intro;
+  $('octIntroInfo').textContent = it
+    ? `Tự dò & cắt intro dài ${fmtSec(it.duration)} (mẫu lấy từ “${it.source}”, ${fmtSec(it.start)}–${fmtSec(it.end)}). Mỗi video vẫn sửa được số giây cắt ở danh sách bên dưới.`
+    : 'Không cắt. Đặt intro mẫu để app tự tìm và cắt intro trong từng video.';
+  $('octIntroSet').textContent = it ? 'Đặt lại…' : 'Đặt intro mẫu…';
+  $('octIntroClear').classList.toggle('hidden', !it);
+  $('detectIntros').classList.toggle('hidden', !it);
+}
+
+// ---- Cắt intro
+const fmtSec = v => { if (v == null || isNaN(v)) return ''; const m = Math.floor(v / 60), x = v - m * 60;
+  return `${m}:${x < 10 ? '0' : ''}${x.toFixed(1)}`; };
+function parseSec(text) {
+  text = String(text ?? '').trim().replace(',', '.');
+  if (!text) return NaN;
+  const parts = text.split(':').map(Number);
+  if (parts.some(isNaN)) return NaN;
+  return parts.reduce((a, b) => a * 60 + b, 0);
+}
+let introSrc = null;
+const tr = {a: 0, b: 10, win: 60, dur: 0, peaks: [], drag: null, stopAt: null, token: 0};
+const MIN_INTRO = 1.5;
+const trimW = () => $('trim').clientWidth || 1;
+const t2x = t => t / tr.win * trimW();
+function trimRender() {
+  const w = trimW(), xa = t2x(tr.a), xb = t2x(tr.b);
+  Object.assign($('trimSel').style, {left: xa + 'px', width: Math.max(2, xb - xa) + 'px'});
+  $('trimDimL').style.cssText = `left:0;width:${xa}px`;
+  $('trimDimR').style.cssText = `left:${xb}px;width:${Math.max(0, w - xb)}px`;
+  $('trimA').textContent = fmtSec(tr.a); $('trimB').textContent = fmtSec(tr.b); $('trimLen').textContent = fmtSec(tr.b - tr.a);
+  trimPlayhead();
+}
+function trimPlayhead() {
+  const t = $('introVideo').currentTime || 0;
+  $('trimPlay').style.left = t2x(Math.min(t, tr.win)) + 'px';
+  $('trimPlay').classList.toggle('hidden', t > tr.win);
+}
+function trimWave() {
+  const c = $('trimWave'), dpr = window.devicePixelRatio || 1, w = trimW(), h = c.clientHeight || 64;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  if (!tr.peaks.length) return;
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  const n = tr.peaks.length, bw = w / n;
+  for (let i = 0; i < n; i++) {
+    const v = tr.peaks[i] * (h * 0.42);
+    g.fillRect(i * bw, h / 2 - v, Math.max(1, bw - 0.3), Math.max(1, v * 2));
+  }
+}
+function trimTicks() {
+  const n = 6;
+  $('trimTicks').innerHTML = Array.from({length: n + 1}, (_, i) =>
+    `<span style="left:${i / n * 100}%">${fmtSec(tr.win * i / n).replace(/\.0$/, '')}</span>`).join('');
+}
+async function trimLoad(win) {
+  if (!introSrc) return;
+  tr.win = Math.max(MIN_INTRO * 2, Math.min(win, tr.dur || win));
+  document.querySelectorAll('#trimZoom button').forEach(b => {
+    b.classList.toggle('on', +b.dataset.w === win || (+b.dataset.w > tr.dur && win >= tr.dur && +b.dataset.w === win));
+    b.disabled = tr.dur && +b.dataset.w > tr.dur * 2;
+  });
+  if (tr.b > tr.win) { tr.b = tr.win; tr.a = Math.min(tr.a, tr.b - MIN_INTRO); }
+  trimTicks(); trimRender();
+  const token = ++tr.token;
+  $('trimLoading').innerHTML = '<span class="spin"></span> Đang tải ảnh xem trước & sóng âm…';
+  $('trimThumbs').innerHTML = ''; tr.peaks = []; trimWave();
+  try {
+    const r = await api('/api/oct/intro-strip', {path: introSrc.path, window: tr.win});
+    if (token !== tr.token) return;
+    $('trimThumbs').innerHTML = (r.thumbs || []).map(u => u ? `<img src="${u}" alt="">` : '<i></i>').join('');
+    tr.peaks = r.peaks || []; trimWave();
+    $('trimLoading').textContent = '';
+  } catch (e) { if (token === tr.token) $('trimLoading').textContent = 'Không tải được xem trước: ' + e.message; }
+}
+function introLoad(src, a, b) {
+  introSrc = src;
+  tr.dur = src.duration || 0;
+  tr.a = a ?? 0; tr.b = b ?? Math.min(10, tr.dur || 10);
+  $('introVideo').src = '/media/' + src.media;
+  $('introName').textContent = src.name + (tr.dur ? ` · ${fmtTime(tr.dur)}` : '');
+  $('introMsg').textContent = '';
+  const need = tr.b + 5;
+  trimLoad([30, 60, 180, 600].find(w => w >= need) || 600);
+}
+$('trimZoom').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && !b.disabled) trimLoad(+b.dataset.w); });
+function trimSeek(t) {
+  const v = $('introVideo');
+  v.pause(); tr.stopAt = null;
+  v.currentTime = Math.max(0, Math.min(t, tr.dur || t));
+  trimPlayhead();
+}
+// Kéo: tay nắm trái/phải, cả khung, hoặc bấm vào thanh để tua
+$('trim').addEventListener('pointerdown', e => {
+  if (!introSrc) return;
+  const rect = $('trim').getBoundingClientRect();
+  const t = (e.clientX - rect.left) / rect.width * tr.win;
+  const mode = e.target === $('trimH1') ? 'a' : e.target === $('trimH2') ? 'b' : e.target === $('trimSel') ? 'move' : 'seek';
+  tr.drag = {mode, x0: e.clientX, a0: tr.a, b0: tr.b, rect};
+  try { $('trim').setPointerCapture(e.pointerId); } catch {}
+  if (mode === 'seek') trimSeek(t);
+  e.preventDefault();
+});
+$('trim').addEventListener('pointermove', e => {
+  const d = tr.drag; if (!d) return;
+  const dt = (e.clientX - d.x0) / d.rect.width * tr.win;
+  const t = Math.max(0, Math.min(tr.win, (e.clientX - d.rect.left) / d.rect.width * tr.win));
+  if (d.mode === 'a') { tr.a = Math.min(Math.max(0, d.a0 + dt), tr.b - MIN_INTRO); trimSeek(tr.a); }
+  else if (d.mode === 'b') { tr.b = Math.max(Math.min(tr.win, d.b0 + dt), tr.a + MIN_INTRO); trimSeek(tr.b); }
+  else if (d.mode === 'move') {
+    const len = d.b0 - d.a0, a = Math.max(0, Math.min(tr.win - len, d.a0 + dt));
+    tr.a = a; tr.b = a + len; trimSeek(tr.a);
+  } else trimSeek(t);
+  trimRender();
+});
+const trimEnd = () => { tr.drag = null; };
+$('trim').addEventListener('pointerup', trimEnd);
+$('trim').addEventListener('pointercancel', trimEnd);
+function trimNudge(which, delta) {
+  if (which === 'a') { tr.a = Math.max(0, Math.min(tr.a + delta, tr.b - MIN_INTRO)); trimSeek(tr.a); }
+  else { tr.b = Math.min(tr.dur || tr.win, Math.max(tr.b + delta, tr.a + MIN_INTRO)); trimSeek(tr.b); }
+  tr.a = Math.round(tr.a * 10) / 10; tr.b = Math.round(tr.b * 10) / 10;
+  if (tr.b > tr.win) trimLoad([30, 60, 180, 600].find(w => w >= tr.b + 5) || 600); else trimRender();
+}
+document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {
+  const [k, v] = b.dataset.nudge.split(':'); trimNudge(k, +v);
+});
+for (const [id, k] of [['trimH1', 'a'], ['trimH2', 'b']]) $(id).addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault(); trimNudge(k, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 0.1));
+});
+$('introVideo').addEventListener('timeupdate', () => {
+  const v = $('introVideo');
+  if (tr.stopAt != null && v.currentTime >= tr.stopAt) { v.pause(); tr.stopAt = null; }
+  trimPlayhead();
+});
+$('introVideo').addEventListener('play', function tick() {
+  const v = $('introVideo'); $('trimPlayBtn').textContent = '⏸ Dừng';
+  const loop = () => { if (v.paused) return; trimPlayhead(); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+$('introVideo').addEventListener('pause', () => { $('trimPlayBtn').textContent = '▶ Phát'; });
+$('introVideo').addEventListener('loadedmetadata', () => {
+  const v = $('introVideo');
+  if (!tr.dur && v.duration) { tr.dur = v.duration; trimLoad(tr.win); }
+  v.currentTime = tr.a; trimPlayhead();
+});
+$('introVideo').addEventListener('click', () => $('trimPlayBtn').click());
+$('trimPlayBtn').onclick = () => { const v = $('introVideo'); tr.stopAt = null; v.paused ? v.play() : v.pause(); };
+$('introPlay').onclick = () => {
+  const v = $('introVideo'); v.currentTime = tr.a; tr.stopAt = tr.b; v.play();
+};
+window.addEventListener('resize', () => { if (!$('introEd').classList.contains('hidden')) { trimRender(); trimWave(); } });
+
+$('octIntroSet').onclick = async () => {
+  const t = curOct(); if (!t) return;
+  $('introEd').classList.remove('hidden');
+  try {
+    if (introSrc) { if (t.intro) { tr.a = t.intro.start; tr.b = t.intro.end; } trimLoad(tr.win); return; }
+    if (exportFiles.length) {
+      const f = exportFiles[0];
+      introLoad({...(await api('/api/oct/media', {path: f.path})), path: f.path, name: f.name},
+                t.intro ? t.intro.start : undefined, t.intro ? t.intro.end : undefined);
+    } else $('introPick').click();
+  } catch (e) { toast(e.message); }
+};
+$('introPick').onclick = async () => { const r = await api('/api/oct/intro-video', {}); if (r.path) introLoad(r); };
+$('introCancel').onclick = () => { $('introEd').classList.add('hidden'); $('introVideo').pause(); };
+$('introSave').onclick = async () => {
+  const t = curOct(); if (!t) return;
+  if (!introSrc) { $('introMsg').textContent = 'Chưa chọn video có intro.'; return; }
+  const a = Math.round(tr.a * 100) / 100, b = Math.round(tr.b * 100) / 100;
+  $('introSave').disabled = true; $('introMsg').textContent = 'Đang lấy dấu vân tay âm thanh…';
+  try {
+    Object.assign(t, await api('/api/oct/intro-set', {id: t.id, path: introSrc.path, start: a, end: b}));
+    $('introEd').classList.add('hidden'); $('introVideo').pause();
+    exportFiles.forEach(f => { f.trim = ''; f.introNote = ''; });
+    renderOctInfo(); renderFiles();
+    toast(`Đã lưu intro mẫu ${fmtSec(b - a)} cho mẫu “${t.name}”`);
+  } catch (e) { $('introMsg').textContent = e.message; }
+  finally { $('introSave').disabled = false; }
+};
+$('octIntroClear').onclick = async () => {
+  const t = curOct(); if (!t || !confirm('Bỏ intro mẫu? Video sẽ không được tự cắt intro nữa.')) return;
+  Object.assign(t, await api('/api/oct/intro-clear', {id: t.id})); renderOctInfo(); renderFiles();
+};
+$('detectIntros').onclick = async () => {
+  const t = curOct(); if (!t || !t.intro || !exportFiles.length) return;
+  const b = $('detectIntros'); b.disabled = true;
+  let found = 0;
+  for (const [i, f] of exportFiles.entries()) {
+    b.textContent = `Đang dò ${i + 1}/${exportFiles.length}…`;
+    try {
+      const r = await api('/api/oct/intro-detect', {id: t.id, path: f.path});
+      f.trim = r.cut ? r.cut.toFixed(1) : '0';
+      f.introNote = r.cut ? `thấy intro, cắt ${fmtSec(r.cut)}` : 'không thấy intro';
+      if (r.cut) found++;
+    } catch (e) { f.introNote = 'lỗi: ' + e.message; }
+    renderFiles();
+  }
+  b.disabled = false; b.textContent = 'Dò intro';
+  toast(`Thấy intro ở ${found}/${exportFiles.length} video. Có thể sửa số giây cắt trước khi xuất.`);
+};
+$('octSelect').onchange = () => { renderOctInfo(); renderFiles(); };
+$('octRefresh').onclick = loadOcTemplates;
+$('octNew').onclick = () => $('ocBtn').click();
+$('octEdit').onclick = async () => {
+  const t = curOct(); if (!t) return;
+  try { await api('/api/oct/edit', {id: t.id}); toast('Sửa xong trong OpenCut thì bấm “Lưu làm mẫu” để cập nhật mẫu.'); }
+  catch (e) { toast('Không mở được OpenCut: ' + e.message); }
+};
+$('octDel').onclick = async () => {
+  const t = curOct(); if (!t || !confirm(`Xoá mẫu “${t.name}”? (Project trong OpenCut vẫn còn)`)) return;
+  await api('/api/oct/delete', {id: t.id}); await loadOcTemplates();
+};
+$('octPickOut').onclick = async () => {
+  const t = curOct(); if (!t) return;
+  const r = await api('/api/oct/pick-output', {id: t.id});
+  if (r.id) { Object.assign(t, r); renderOctInfo(); }
+};
+$('octOpenOut').onclick = () => { const t = curOct(); if (t) api('/api/open-path', {path: t.output_dir}); };
+$('octQuality').onchange = () => { try { localStorage.setItem('octQuality', $('octQuality').value); } catch {} };
+// Quay lại app sau khi lưu mẫu trong OpenCut: tự tải lại danh sách
+window.addEventListener('focus', () => { if (!$('tab-export').classList.contains('hidden')) loadOcTemplates(); });
+
+function renderFiles() {
+  const t = curOct(), intro = !!(t && t.intro);
+  $('files').innerHTML = exportFiles.length ? exportFiles.map((f, i) => {
+    const note = f.introNote || '';
+    const mark = `<span class="mark">${note.startsWith('thấy') ? '<span class="ok">✓ đã dò</span>' : note.startsWith('không') ? 'không có intro'
+      : note ? '<span class="bad">lỗi dò</span>' : ''}</span>`;
+    const cut = intro || String(f.trim ?? '') !== '' ? `<label class="oct-cut" title="Số giây cắt bỏ ở đầu video (vd. 7.5 hoặc 0:07.5). Để trống: app tự dò intro.${note ? '\n' + esc(note) : ''}">
+        Cắt đầu <input type="text" class="cut" data-cut="${i}" value="${esc(f.trim ?? '')}" placeholder="${intro ? 'tự dò' : '0'}"> giây ${mark}</label>` : '';
+    const start = parseSec(f.trim);
+    const thumb = `<button class="oct-thumb" data-play="${i}" title="${f.playing ? 'Đóng xem thử' : 'Xem thử video'}">
+        ${f.thumb ? `<img src="${f.thumb}" alt="">` : `<span class="ph">${f.thumbErr ? 'không xem được' : 'đang tải…'}</span>`}
+        <span class="play">${f.playing ? '✕' : '▶'}</span>
+        ${f.duration ? `<span class="dur">${fmtTime(f.duration)}</span>` : ''}</button>`;
+    const player = f.playing && f.media ? `<div class="oct-player">
+        <video controls autoplay preload="auto" src="/media/${f.media}#t=${start > 0 ? start : 0}"></video>
+        ${start > 0 ? `<div class="muted">Đang phát từ ${fmtSec(start)}, chỗ video bắt đầu sau khi cắt đầu.</div>` : ''}</div>` : '';
+    return `<div class="f oct-file">
+      ${thumb}
+      <div class="oct-body">
+      <div class="oct-top">
+        <span class="oct-name" title="${esc(f.path)}"><b>${i + 1}.</b> ${esc(f.name)}</span>
+        ${cut}
+        <button class="icon" data-rm="${i}" title="Bỏ video này">✕</button>
+      </div>
+      <textarea class="oct-t" rows="1" data-title="${i}" placeholder="${esc(f.auto)}" title="Tiêu đề của video (thay vào chữ tiêu đề trong mẫu, cũng là tên file xuất)">${esc(f.title)}</textarea>
+      </div>
+      ${player}
+    </div>`; }).join('')
+    : '<div class="empty">Bấm “+ Thêm video…” (chọn nhiều file, giữ Ctrl/Shift) hoặc “+ Cả thư mục…”.</div>';
+  $('filesHead').textContent = `Video cần xuất (${exportFiles.length})`;
+  $('renderBtn').textContent = exportFiles.length ? `Xuất ${exportFiles.length} video${t ? ` với mẫu “${t.name}”` : ''}` : 'Xuất';
+  $('renderBtn').disabled = !exportFiles.length || !t;
+}
+function addExportFiles(files) {
+  let added = 0;
+  for (const f of files) if (!exportFiles.some(x => x.path === f.path)) { exportFiles.push({...f, auto: f.title}); added++; }
+  renderFiles(); loadThumbs();
+  return added;
+}
+// Ảnh xem trước: tải dần, 3 video một lúc
+let thumbBusy = 0;
+function loadThumbs() {
+  while (thumbBusy < 3) {
+    const f = exportFiles.find(x => !x.thumb && !x.thumbErr && !x.thumbLoading);
+    if (!f) return;
+    f.thumbLoading = true; thumbBusy++;
+    api('/api/oct/thumb', {path: f.path})
+      .then(r => { Object.assign(f, {thumb: r.thumb, media: r.media, duration: r.duration}); if (!r.thumb) f.thumbErr = true; })
+      .catch(() => { f.thumbErr = true; })
+      .finally(() => { thumbBusy--; f.thumbLoading = false; if (exportFiles.includes(f)) updateThumb(f); loadThumbs(); });
+  }
+}
+/** Chỉ vẽ lại ảnh của một video, không đụng ô đang gõ. */
+function updateThumb(f) {
+  const i = exportFiles.indexOf(f), el = $('files').querySelector(`[data-play="${i}"]`);
+  if (!el) return;
+  const box = document.createElement('div');
+  box.innerHTML = `<button class="oct-thumb" data-play="${i}" title="Xem thử video">
+    ${f.thumb ? `<img src="${f.thumb}" alt="">` : `<span class="ph">${f.thumbErr ? 'không xem được' : 'đang tải…'}</span>`}
+    <span class="play">▶</span>${f.duration ? `<span class="dur">${fmtTime(f.duration)}</span>` : ''}</button>`;
+  el.replaceWith(box.firstElementChild);
+}
+$('addFiles').onclick = async () => addExportFiles((await api('/api/oct/pick-videos', {})).files);
+$('addFolder').onclick = async () => {
+  const r = await api('/api/oct/pick-folder', {});
+  if (!r.folder) return;
+  const n = addExportFiles(r.files);
+  toast(r.files.length ? `Thêm ${n} video từ thư mục` + (r.files.length - n ? ` (${r.files.length - n} video đã có trong danh sách)` : '') : 'Thư mục không có video nào');
 };
 $('clearFiles').onclick = () => { exportFiles = []; renderFiles(); };
-$('files').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { exportFiles.splice(+b.dataset.rm, 1); renderFiles(); } });
-$('exTpl').onchange = renderFiles;
-$('exEdit').onclick = () => { if ($('exTpl').value) { setTab('editor'); loadTemplate($('exTpl').value); } };
-$('pickExportBtn').onclick = async () => {
-  const r = await api('/api/pick-export-dir', {});
-  if (r.export_dir) { settings.export_dir = r.export_dir; $('exportDir').textContent = r.export_dir; }
+$('files').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (b) { exportFiles.splice(+b.dataset.rm, 1); renderFiles(); return; }
+  const pl = e.target.closest('[data-play]');
+  if (pl) {
+    const f = exportFiles[+pl.dataset.play]; if (!f || !f.media) return;
+    const was = f.playing; exportFiles.forEach(x => { x.playing = false; }); f.playing = !was; renderFiles();
+  }
+});
+$('files').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.dataset.title == null) return;
+  e.preventDefault();  // tiêu đề một dòng: Enter chuyển sang video kế tiếp
+  const next = $('files').querySelector(`[data-title="${+e.target.dataset.title + 1}"]`);
+  if (next) next.focus(); else e.target.blur();
+});
+$('files').addEventListener('input', e => {
+  if (e.target.dataset.title != null && /[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*[\r\n]+\s*/g, ' ');
+  const i = e.target.dataset.title; if (i != null) exportFiles[+i].title = e.target.value;
+  const c = e.target.dataset.cut; if (c != null) { exportFiles[+c].trim = e.target.value; exportFiles[+c].introNote = ''; }
+});
+$('pasteTitles').onclick = () => {
+  $('titleText').value = exportFiles.map(f => f.title).join('\n');
+  $('titleList').classList.remove('hidden'); $('titleText').focus();
+};
+$('titleCancel').onclick = () => $('titleList').classList.add('hidden');
+$('titleApply').onclick = () => {
+  $('titleText').value.split(/\r?\n/).forEach((line, i) => { if (exportFiles[i] && line.trim()) exportFiles[i].title = line.trim(); });
+  $('titleList').classList.add('hidden'); renderFiles();
 };
 $('renderBtn').onclick = async () => {
-  await api('/api/render', {template: $('exTpl').value, files: exportFiles, export_dir: settings.export_dir});
-  exportFiles = []; renderFiles(); refreshJobs();
+  const t = curOct(); if (!t || !exportFiles.length) return;
+  const titles = Object.fromEntries(exportFiles.map(f => [f.path, f.title.trim() || f.auto]));
+  const trims = {};
+  for (const f of exportFiles) {
+    if (String(f.trim ?? '').trim() === '') continue;  // trống: tự dò (nếu mẫu có intro) / không cắt
+    const v = parseSec(f.trim);
+    if (isNaN(v) || v < 0) { toast(`Số giây cắt của “${f.name}” không hợp lệ`); return; }
+    trims[f.path] = v;
+  }
+  try {
+    const jobs = await api('/api/oct/export', {template: t.id, files: exportFiles.map(f => f.path), titles, trims,
+                                              quality: $('octQuality').value});
+    toast(`Đã đưa ${jobs.length} video vào hàng chờ — mẫu “${t.name}”, xuất vào ${t.output_dir}`);
+    exportFiles = []; renderFiles(); refreshJobs();
+  } catch (e) { toast('Không xuất được: ' + e.message); }
 };
+
+// ============================================================ Đăng Facebook
+// Mỗi page có cấu hình riêng (loại bài, lịch, chú thích mẫu, thư mục video) và hàng đợi video riêng.
+const FB_DEFAULT_PREFS = {kind: 'video', when: 'now', gap: 60, capTpl: '{title}', folder: '', start: ''};
+const fb = {pages: [], cur: null, queues: {}, capEditing: false};
+try { fb.queues = JSON.parse(localStorage.getItem('fbQueues') || '{}'); fb.cur = localStorage.getItem('fbCur'); } catch {}
+const fbSaveLocal = () => { try { localStorage.setItem('fbQueues', JSON.stringify(fb.queues));
+  localStorage.setItem('fbCur', fb.cur || ''); } catch {} };
+const FB_STATUS = {queued: 'Đang chờ', uploading: 'Đang tải lên', done: 'Đã đăng', scheduled: 'Đã lên lịch',
+                   draft: 'Đã tải lên (không công khai)', error: 'Lỗi', cancelled: 'Đã huỷ'};
+const fmtSize = b => b > 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : Math.round(b / (1 << 20)) + ' MB';
+const fmtWhen = t => new Date(t * 1000).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
+const toLocalInput = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const fbPage = id => fb.pages.find(p => p.id === id);
+const fbVisible = () => fb.pages.filter(p => !p.hidden);
+const fbQueue = id => (fb.queues[id] = fb.queues[id] || []);
+
+/** Lý do video không hợp Reels (dọc 9:16, 3–90 giây), hoặc ''. */
+function reelProblem(f) {
+  const out = [];
+  if (f.duration && (f.duration < 3 || f.duration > 90)) out.push(`dài ${fmtTime(f.duration)} (Reels cần 3–90 giây)`);
+  if (f.width && f.height && f.width >= f.height) out.push(`khung ${f.width}×${f.height} không phải video dọc 9:16`);
+  else if (f.width && f.height && Math.abs(f.width / f.height - 9 / 16) > 0.02) out.push(`khung ${f.width}×${f.height} không đúng tỉ lệ 9:16`);
+  return out.join(', ');
+}
+
+function fbDefaultStart() {
+  const d = new Date(Date.now() + 30 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+  return toLocalInput(d);
+}
+function fbPrefs(p) {
+  const pr = {...FB_DEFAULT_PREFS, ...(p.prefs || {})};
+  if (!pr.start || new Date(pr.start).getTime() < Date.now() + 10 * 60000) pr.start = fbDefaultStart();
+  return pr;
+}
+const fbPrefTimers = {};
+function fbSetPref(id, patch) {
+  const p = fbPage(id); if (!p) return;
+  p.prefs = {...(p.prefs || {}), ...patch};
+  clearTimeout(fbPrefTimers[id]);
+  fbPrefTimers[id] = setTimeout(() => api('/api/fb/set-pages', {changes: [{id, prefs: p.prefs}]}).catch(e => toast(e.message)), 400);
+}
+
+async function fbLoad() {
+  const c = await api('/api/fb/config', {});
+  fb.pages = c.pages;
+  for (const id of Object.keys(fb.queues)) if (!fbPage(id)) delete fb.queues[id];
+  $('fbAppId').value = c.app_id || '';
+  $('fbAppSecret').placeholder = c.has_secret ? 'Đã lưu — để trống nếu không đổi' : 'Không bắt buộc, nên có';
+  if (!c.pages.length) $('fbConnect').classList.remove('hidden');
+  fbRenderAll();
+}
+
+function fbRenderAll() {
+  const vis = fbVisible();
+  if (!fbPage(fb.cur) || fbPage(fb.cur).hidden) fb.cur = vis.length ? vis[0].id : null;
+  $('fbAccHead').textContent = fb.pages.length ? `Tài khoản & page (hiện ${vis.length}/${fb.pages.length} page)` : 'Tài khoản & page';
+  $('fbManageToggle').classList.toggle('hidden', !fb.pages.length);
+  fbRenderManage(); fbRenderList(); fbRenderPanel(); fbSaveLocal();
+}
+
+// ---- Chọn page hiển thị
+function fbRenderManage() {
+  const q = $('fbPageSearch').value.trim().toLowerCase();
+  const shown = fb.pages.filter(p => !q || p.name.toLowerCase().includes(q) || (p.account || '').toLowerCase().includes(q));
+  $('fbAllPages').innerHTML = shown.map(p => `<label class="fb-page${p.hidden ? '' : ' on'}">
+      <input type="checkbox" data-vis="${esc(p.id)}" ${p.hidden ? '' : 'checked'}>
+      ${p.picture ? `<img src="${esc(p.picture)}" alt="">` : '<span class="ph"></span>'}
+      <span class="nm"><b>${esc(p.name)}</b><span class="muted">${p.can_post === false ? '⚠ không có quyền đăng bài' : esc(p.account || p.category || '')}</span></span>
+      <button class="icon ghost" data-rmpage="${esc(p.id)}" title="Gỡ kết nối page này khỏi app">✕</button></label>`).join('')
+    || '<div class="empty">Không có page nào khớp.</div>';
+}
+async function fbSetHidden(ids, hidden) {
+  ids.forEach(id => { const p = fbPage(id); if (p) p.hidden = hidden; });
+  fbRenderAll();
+  try { await api('/api/fb/set-pages', {changes: ids.map(id => ({id, hidden}))}); } catch (e) { toast(e.message); }
+}
+$('fbAllPages').addEventListener('change', e => { const id = e.target.dataset.vis; if (id) fbSetHidden([id], !e.target.checked); });
+$('fbAllPages').addEventListener('click', async e => {
+  const rm = e.target.closest('[data-rmpage]'); if (!rm) return;
+  e.preventDefault();
+  const p = fbPage(rm.dataset.rmpage);
+  if (!confirm(`Gỡ kết nối page “${p ? p.name : ''}” khỏi app? (Không ảnh hưởng gì tới page trên Facebook. Muốn ẩn cho gọn thì chỉ cần bỏ tích.)`)) return;
+  await api('/api/fb/remove-page', {id: rm.dataset.rmpage}); delete fb.queues[rm.dataset.rmpage]; await fbLoad();
+});
+$('fbPageSearch').oninput = fbRenderManage;
+const fbShownIds = () => [...$('fbAllPages').querySelectorAll('[data-vis]')].map(i => i.dataset.vis);
+$('fbShowAll').onclick = () => fbSetHidden(fbShownIds(), false);
+$('fbHideAll').onclick = () => fbSetHidden(fbShownIds(), true);
+$('fbManageToggle').onclick = () => $('fbManage').classList.toggle('hidden');
+$('fbManageDone').onclick = () => $('fbManage').classList.add('hidden');
+
+// ---- Kết nối
+$('fbConnectToggle').onclick = () => { $('fbConnect').classList.toggle('hidden'); $('fbToken').focus(); };
+$('fbConnectCancel').onclick = () => $('fbConnect').classList.add('hidden');
+$('fbConnectBtn').onclick = async () => {
+  const b = $('fbConnectBtn'); b.disabled = true; $('fbConnectMsg').textContent = 'Đang lấy danh sách page…';
+  const before = new Set(fb.pages.map(p => p.id));
+  try {
+    const r = await api('/api/fb/connect', {token: $('fbToken').value, app_id: $('fbAppId').value, app_secret: $('fbAppSecret').value});
+    $('fbToken').value = ''; $('fbAppSecret').value = ''; $('fbConnectMsg').textContent = '';
+    $('fbConnect').classList.add('hidden');
+    toast(`Đã kết nối ${r.account}: ${r.added} page` + (r.long_lived ? '' : ' (không có App Secret nên token sẽ hết hạn sau vài giờ)'));
+    if (r.missing_scopes && r.missing_scopes.length)
+      alert(`Token thiếu quyền: ${r.missing_scopes.join(', ')}.\n\nKhông có quyền này thì không đăng được bài. ` +
+            'Vào Graph API Explorer, thêm quyền còn thiếu, bấm Generate Access Token (chọn tất cả page) rồi kết nối lại.');
+    else if (r.missing_optional && r.missing_optional.length)
+      alert('Token chưa có quyền read_insights nên tab Thu nhập không đọc được số liệu (đăng bài vẫn bình thường).\n\n' +
+            'Muốn xem thu nhập: vào Graph API Explorer, thêm quyền read_insights, Generate Access Token rồi kết nối lại.');
+    await fbLoad();
+    if (inc.data) incLoad().catch(() => {});
+    if (fb.pages.some(p => !before.has(p.id))) $('fbManage').classList.remove('hidden');  // có page mới: mời chọn page hiển thị
+  } catch (e) { $('fbConnectMsg').textContent = e.message; }
+  finally { b.disabled = false; }
+};
+
+// ---- Danh sách page bên trái
+function fbRenderList() {
+  const vis = fbVisible();
+  $('fbLayout').classList.toggle('hidden', !fb.pages.length);
+  $('fbPageList').innerHTML = vis.map(p => {
+    const n = fbQueue(p.id).length, pr = fbPrefs(p);
+    return `<button class="fb-item${p.id === fb.cur ? ' on' : ''}" data-cur="${esc(p.id)}">
+      ${p.picture ? `<img src="${esc(p.picture)}" alt="">` : '<span class="ph"></span>'}
+      <span class="nm"><b>${esc(p.name)}</b><span class="muted">${pr.kind === 'reel' ? 'Reels' : 'Video'} · ${
+        pr.when === 'schedule' ? 'lên lịch' : pr.when === 'draft' ? 'không công khai' : 'đăng ngay'}</span></span>
+      ${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+  }).join('') || '<div class="empty">Chưa chọn page nào để hiển thị. Bấm “Chọn page hiển thị”.</div>';
+  fbSummary();
+}
+$('fbPageList').addEventListener('click', e => {
+  const b = e.target.closest('[data-cur]'); if (!b) return;
+  fb.cur = b.dataset.cur; fb.capEditing = false; fbSaveLocal(); fbRenderList(); fbRenderPanel();
+});
+
+// ---- Bảng của page đang chọn
+function fbCaption(f, p, pr) {
+  const tpl = f.caption != null ? f.caption : (pr.capTpl || '{title}');
+  return tpl.replaceAll('{title}', f.title).replaceAll('{page}', p.name);
+}
+function fbRenderPanel() {
+  const p = fbPage(fb.cur);
+  if (!p) { $('fbPanel').innerHTML = '<div class="empty">Chọn một page ở bên trái.</div>'; return; }
+  const pr = fbPrefs(p);
+  const seg = (key, opts) => `<div class="seg" data-seg="${key}">${opts.map(([v, t, tip]) =>
+    `<button data-v="${v}" class="${pr[key] === v ? 'on' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${t}</button>`).join('')}</div>`;
+  $('fbPanel').innerHTML = `
+    <div class="fb-ph">
+      ${p.picture ? `<img src="${esc(p.picture)}" alt="">` : '<span class="ph"></span>'}
+      <div style="flex:1;min-width:0"><h2>${esc(p.name)}</h2>
+        <div class="muted">${esc(p.account || '')}${p.posted_count ? ` · đã đăng ${p.posted_count} video qua app` : ''}${p.can_post === false ? ' · ⚠ không có quyền đăng bài' : ''}</div></div>
+      <button class="primary" data-act="post">Đăng page này</button>
+    </div>
+    <div class="opts">
+      <div class="lbl">Đăng dạng</div>${seg('kind', [['video', 'Video'], ['reel', 'Reels']])}
+      <div class="lbl">Thời gian</div>
+      <div class="row">${seg('when', [['now', 'Đăng ngay'], ['schedule', 'Lên lịch'],
+          ['draft', 'Không công khai', 'Tải lên nhưng không công khai — để thử. Video thường vào tab “Bài viết quảng cáo”, Reels vào tab “Bản nháp” trong Meta Business Suite.']])}
+        <span class="row${pr.when === 'schedule' ? '' : ' hidden'}">từ <input type="datetime-local" data-pref="start" value="${esc(pr.start)}">
+          cách nhau <input type="number" data-pref="gap" min="0" step="5" value="${+pr.gap || 0}"> phút</span></div>
+      <div class="lbl">Chú thích mẫu</div>
+      <div><textarea data-pref="capTpl" rows="2" style="width:100%" placeholder="{title}">${esc(pr.capTpl)}</textarea>
+        <div class="muted"><code>{title}</code> = tiêu đề video (tên file), <code>{page}</code> = tên page. Áp cho video chưa sửa chú thích riêng.</div></div>
+      <div class="lbl">Thư mục video</div>
+      <div class="row">${pr.folder ? `<span class="folder">${esc(pr.folder)}</span>` : '<span class="muted" style="flex:1;min-width:0">Chưa chọn — mỗi page nên có một thư mục chứa đúng loại video của page đó</span>'}
+        <button class="small" data-act="folder">Chọn…</button>
+        <button class="small" data-act="scan" ${pr.folder ? '' : 'disabled'} title="Thêm các video trong thư mục chưa từng đăng lên page này">Lấy video mới</button></div>
+    </div>
+    <div class="jobs-head" style="margin-top:16px">
+      <h3 style="margin:0" id="fbQHead"></h3>
+      <div class="row">
+        <button class="small" data-act="add">+ Chọn video…</button>
+        <button class="small" data-act="paste">Dán chú thích</button>
+        <button class="small" data-act="clear">Xoá hết</button>
+      </div>
+    </div>
+    <div id="fbCapList" class="${fb.capEditing ? '' : 'hidden'}" style="margin-bottom:10px">
+      <div class="muted">Mỗi dòng là chú thích của một video theo thứ tự. Dòng trống giữ nguyên.</div>
+      <textarea id="fbCapText" rows="5" style="width:100%"></textarea>
+      <div class="row" style="justify-content:flex-end"><button class="small ghost" data-act="capcancel">Huỷ</button><button class="small primary" data-act="capapply">Áp dụng</button></div>
+    </div>
+    <div class="files" id="fbFiles"></div>
+    <div id="fbPageWarn" style="margin-top:8px"></div>`;
+  fbRenderFiles();
+}
+
+function fbRenderFiles() {
+  const p = fbPage(fb.cur); if (!p) return;
+  const pr = fbPrefs(p), q = fbQueue(p.id), {posts} = fbPlanPage(p);
+  $('fbQHead').textContent = `Video chờ đăng (${q.length})`;
+  $('fbFiles').innerHTML = q.length ? q.map((f, i) => `<div class="f fb-file">
+      <div class="row"><span><b>${i + 1}.</b> ${esc(f.name)} <span class="muted">· ${fmtSize(f.size)}${f.duration ? ' · ' + fmtTime(f.duration) : ''}${f.width ? ` · ${f.width}×${f.height}` : ''}${
+        posts[i] && posts[i].publish_at ? ` · lên lúc ${fmtWhen(posts[i].publish_at)}` : ''}</span>
+        ${f.posted ? `<div class="warn">⚠ Đã đăng lên page này ngày ${fmtWhen(f.posted.at)} — đăng nữa sẽ bị trùng</div>` : ''}
+        ${pr.kind === 'reel' && reelProblem(f) ? `<div class="warn">⚠ ${esc(reelProblem(f))}</div>` : ''}</span>
+        <button class="icon" data-rm="${i}">✕</button></div>
+      <textarea rows="2" data-cap="${i}" placeholder="${esc(fbCaption({...f, caption: null}, p, pr))}">${esc(f.caption ?? '')}</textarea>
+    </div>`).join('')
+    : `<div class="empty">Chưa có video. ${pr.folder ? 'Bấm “Lấy video mới” hoặc “+ Chọn video…”.' : 'Chọn thư mục video của page, hoặc bấm “+ Chọn video…”.'}</div>`;
+  const {warn} = fbPlanPage(p);
+  $('fbPageWarn').innerHTML = warn ? `<div class="warn">${esc(warn)}</div>` : '';
+  $('fbPanel').querySelector('[data-act="post"]').disabled = !q.length || !!warn;
+  fbSummary();
+}
+
+function fbAddFiles(files) {
+  const p = fbPage(fb.cur), q = fbQueue(p.id);
+  let added = 0;
+  for (const f of files) if (!q.some(x => x.path === f.path)) { q.push({...f, caption: null}); added++; }
+  fbSaveLocal(); fbRenderList(); fbRenderFiles();
+  return added;
+}
+
+$('fbPanel').addEventListener('click', async e => {
+  const p = fbPage(fb.cur); if (!p) return;
+  const segBtn = e.target.closest('[data-seg] button');
+  if (segBtn) { fbSetPref(p.id, {[segBtn.closest('[data-seg]').dataset.seg]: segBtn.dataset.v}); fbRenderList(); fbRenderPanel(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  const q = fbQueue(p.id), pr = fbPrefs(p);
+  if (b.dataset.rm != null) { q.splice(+b.dataset.rm, 1); fbSaveLocal(); fbRenderList(); fbRenderFiles(); return; }
+  const act = b.dataset.act;
+  if (act === 'add') {
+    const r = await api('/api/fb/pick-videos', {page_id: p.id, folder: pr.folder});
+    fbAddFiles(r.files);
+  } else if (act === 'folder') {
+    const r = await api('/api/fb/pick-folder', {initial: pr.folder});
+    if (r.folder) { fbSetPref(p.id, {folder: r.folder}); fbRenderPanel(); }
+  } else if (act === 'scan') {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span> Đang đọc…';
+    try {
+      const r = await api('/api/fb/scan-folder', {folder: pr.folder, page_id: p.id});
+      const fresh = r.files.filter(f => !f.posted);
+      const added = fbAddFiles(fresh);
+      toast(`Thêm ${added} video mới` + (r.files.length - fresh.length ? `, bỏ qua ${r.files.length - fresh.length} video đã đăng lên page này` : '')
+            + (fresh.length - added ? `, ${fresh.length - added} video đã có trong danh sách` : ''));
+    } catch (err) { toast(err.message); }
+    finally { b.disabled = false; b.textContent = 'Lấy video mới'; }
+  } else if (act === 'clear') {
+    fb.queues[p.id] = []; fbSaveLocal(); fbRenderList(); fbRenderFiles();
+  } else if (act === 'paste') {
+    fb.capEditing = true; $('fbCapList').classList.remove('hidden');
+    $('fbCapText').value = q.map(f => (f.caption ?? '').replace(/\n/g, ' ')).join('\n'); $('fbCapText').focus();
+  } else if (act === 'capcancel') {
+    fb.capEditing = false; $('fbCapList').classList.add('hidden');
+  } else if (act === 'capapply') {
+    $('fbCapText').value.split(/\r?\n/).forEach((line, i) => { if (q[i] && line.trim()) q[i].caption = line.trim(); });
+    fb.capEditing = false; fbSaveLocal(); fbRenderPanel();
+  } else if (act === 'post') {
+    fbPost([p]);
+  }
+});
+$('fbPanel').addEventListener('input', e => {
+  const p = fbPage(fb.cur); if (!p) return;
+  const t = e.target;
+  if (t.dataset.cap != null) { fbQueue(p.id)[+t.dataset.cap].caption = t.value.trim() ? t.value : null; fbSaveLocal(); return; }
+  const key = t.dataset.pref; if (!key) return;
+  fbSetPref(p.id, {[key]: key === 'gap' ? Math.max(0, +t.value || 0) : t.value});
+  if (key === 'capTpl') {
+    const pr = fbPrefs(p);
+    $('fbFiles').querySelectorAll('[data-cap]').forEach(x => x.placeholder = fbCaption({...fbQueue(p.id)[+x.dataset.cap], caption: null}, p, pr));
+  } else fbRenderFiles();
+});
+
+// ---- Kế hoạch đăng và kiểm tra
+function fbPlanPage(p) {
+  const pr = fbPrefs(p), q = fbQueue(p.id);
+  const sched = pr.when === 'schedule';
+  const start = sched ? new Date(pr.start).getTime() / 1000 : null;
+  const gap = (+pr.gap || 0) * 60;
+  const posts = q.map((f, i) => ({page_id: p.id, file: f.path, title: f.title, caption: fbCaption(f, p, pr),
+    kind: pr.kind, publish_at: sched ? Math.round(start + i * gap) : null, draft: pr.when === 'draft'}));
+  let warn = '';
+  const now = Date.now() / 1000;
+  if (p.can_post === false) warn = 'Tài khoản không có quyền đăng bài trên page này.';
+  else if (sched && !(start > 0)) warn = 'Chọn thời gian bắt đầu.';
+  else if (sched && start < now + 600) warn = 'Giờ bắt đầu phải sau hiện tại ít nhất 10 phút.';
+  else if (sched && posts.length && posts[posts.length - 1].publish_at > now + (pr.kind === 'reel' ? 29 : 180) * 86400)
+    warn = pr.kind === 'reel' ? 'Reels chỉ hẹn giờ được trong 29 ngày tới — giảm khoảng cách giữa các bài.'
+                              : 'Video chỉ hẹn giờ được trong 6 tháng tới — giảm khoảng cách giữa các bài.';
+  else if (pr.kind === 'reel') {
+    // Facebook: tối đa 30 Reels / page trong 24 giờ bất kỳ (tính cả bài hẹn giờ)
+    const times = posts.map(x => x.publish_at || now).sort((a, b) => a - b);
+    let most = 0;
+    for (let i = 0, j = 0; i < times.length; i++) { while (times[i] - times[j] >= 86400) j++; most = Math.max(most, i - j + 1); }
+    if (most > 30) warn = `Facebook chỉ cho đăng 30 Reels / page trong 24 giờ (đang có ${most}) — tăng khoảng cách giữa các bài.`;
+  }
+  return {posts, warn, pr};
+}
+
+function fbSummary() {
+  const plans = fbVisible().map(p => ({p, ...fbPlanPage(p)})).filter(x => x.posts.length);
+  const total = plans.reduce((n, x) => n + x.posts.length, 0);
+  const bad = plans.filter(x => x.warn);
+  $('fbSummary').innerHTML = total
+    ? esc(`Sẽ đăng ${total} bài trên ${plans.length} page: ` + plans.map(x => `${x.p.name} (${x.posts.length})`).join(', ') + '.')
+      + bad.map(x => `<div class="warn">${esc(x.p.name)}: ${esc(x.warn)}</div>`).join('')
+    : 'Chưa có video nào chờ đăng. Chọn page bên trái và thêm video cho từng page.';
+  $('fbPostAll').disabled = !total || bad.length > 0;
+  $('fbPostAll').textContent = total ? `Đăng tất cả (${total} bài)` : 'Đăng tất cả';
+}
+
+async function fbPost(pages) {
+  const plans = pages.map(p => ({p, ...fbPlanPage(p)})).filter(x => x.posts.length);
+  const bad = plans.find(x => x.warn);
+  if (bad) { toast(`${bad.p.name}: ${bad.warn}`); return; }
+  const posts = plans.flatMap(x => x.posts);
+  if (!posts.length) return;
+  const dup = plans.reduce((n, x) => n + fbQueue(x.p.id).filter(f => f.posted).length, 0);
+  const lines = plans.map(x => `• ${x.p.name}: ${x.posts.length} ${x.pr.kind === 'reel' ? 'Reels' : 'video'}, ${
+    x.pr.when === 'schedule' ? `lên lịch từ ${fmtWhen(x.posts[0].publish_at)}` : x.pr.when === 'draft' ? 'không công khai' : 'đăng ngay'}`);
+  if (!confirm(`Đăng ${posts.length} bài lên Facebook?\n\n${lines.join('\n')}` + (dup ? `\n\n⚠ ${dup} video đã từng đăng lên chính page đó.` : ''))) return;
+  try {
+    await api('/api/fb/post', {posts});
+    toast(`Đã đưa ${posts.length} bài vào hàng đợi đăng`);
+    for (const x of plans) fb.queues[x.p.id] = [];
+    fbSaveLocal(); fbRenderList(); fbRenderPanel(); fbRefreshJobs();
+  } catch (e) { toast('Không đăng được: ' + e.message); }
+}
+$('fbPostAll').onclick = () => fbPost(fbVisible());
+
+// ---- Tiến độ
+let fbLastJobs = '', fbTimer = null, fbFinished = 0;
+async function fbRefreshJobs() {
+  let jobs; try { jobs = await api('/api/fb/jobs', {}); } catch { return; }
+  const s = JSON.stringify(jobs); if (s === fbLastJobs) return; fbLastJobs = s;
+  const finished = jobs.filter(j => ['done', 'scheduled'].includes(j.status)).length;
+  if (finished !== fbFinished) { fbFinished = finished; api('/api/fb/config', {}).then(c => {  // cập nhật số video đã đăng
+    for (const np of c.pages) { const p = fbPage(np.id); if (p) p.posted_count = np.posted_count; } }).catch(() => {}); }
+  $('fbJobs').innerHTML = jobs.length ? jobs.map(j => {
+    const pct = Math.round(j.progress * 100), cls = j.status === 'scheduled' || j.status === 'draft' ? 'done' : j.status;
+    return `<div class="job ${cls}"><div class="top"><div>
+        <div class="name"><span class="badge${j.kind === 'reel' ? ' render' : ''}">${j.kind === 'reel' ? 'Reels' : 'Video'}</span>${esc(j.name)}</div>
+        <div class="muted">→ ${esc(j.page)} · ${FB_STATUS[j.status] || j.status}${j.status === 'uploading' ? ` ${pct}%` : ''}${j.publish_at ? ` · lên lúc ${fmtWhen(j.publish_at)}` : ''}</div>
+      </div><div class="acts">
+        ${j.url && ['done', 'scheduled', 'draft'].includes(j.status) ? `<button class="small" data-fburl="${esc(j.url)}">Mở</button>` : ''}
+        ${j.status === 'queued' || j.status === 'uploading' ? `<button class="small" data-fbcancel="${j.id}">Huỷ</button>` : ''}
+      </div></div>
+      ${j.status === 'uploading' || j.status === 'queued' ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}
+      ${j.note ? `<div class="muted"><span class="spin" style="width:11px;height:11px"></span> ${esc(j.note)}</div>` : ''}
+      ${j.error ? `<div class="err">${esc(j.error)}</div>` : ''}</div>`;
+  }).join('') : '<div class="muted">Chưa có bài nào.</div>';
+}
+$('fbJobs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fbcancel) api('/api/fb/cancel', {id: b.dataset.fbcancel}).then(fbRefreshJobs);
+  if (b.dataset.fburl) api('/api/fb/open-url', {url: b.dataset.fburl});
+});
+$('fbCancelAll').onclick = () => confirm('Huỷ mọi bài đang chờ / đang tải lên?') && api('/api/fb/cancel', {}).then(fbRefreshJobs);
+$('fbClear').onclick = () => api('/api/fb/clear', {}).then(fbRefreshJobs);
+
+let fbReady = false;
+function fbShow() {
+  if (!fbReady) { fbReady = true; fbLoad().catch(e => toast(e.message)); }
+  fbRefreshJobs();
+  clearInterval(fbTimer); fbTimer = setInterval(fbRefreshJobs, 1000);
+}
+
+// ============================================================ Thu nhập
+const inc = {data: null, range: '30', page: '', timer: null, table: false};
+try { const s = JSON.parse(localStorage.getItem('incView') || '{}'); if (s.range) inc.range = s.range; if (s.page != null) inc.page = s.page; } catch {}
+const incSaveView = () => { try { localStorage.setItem('incView', JSON.stringify({range: inc.range, page: inc.page})); } catch {} };
+
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDay(d); };
+const dayCount = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) + 1;
+const fmtDay = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+
+function incMoney(v, compact) {
+  const cur = (inc.data && inc.data.currency) || 'USD';
+  const digits = ['VND', 'JPY', 'KRW'].includes(cur) || (compact && Math.abs(v) >= 100) ? 0 : 2;
+  try {
+    return new Intl.NumberFormat('vi-VN', {style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: digits,
+      minimumFractionDigits: digits, notation: compact && Math.abs(v) >= 10000 ? 'compact' : 'standard'}).format(v || 0);
+  } catch { return (v || 0).toFixed(digits) + ' ' + cur; }
+}
+const fmtNum = v => v == null ? '—' : new Intl.NumberFormat('vi-VN').format(v);
+
+function incRange() {
+  const today = isoDay(new Date());
+  const r = inc.range, d = new Date();
+  if (r === 'month') return {since: today.slice(0, 8) + '01', until: today, label: 'tháng này'};
+  if (r === 'prev') {
+    const first = new Date(d.getFullYear(), d.getMonth() - 1, 1), last = new Date(d.getFullYear(), d.getMonth(), 0);
+    return {since: isoDay(first), until: isoDay(last), label: 'tháng trước'};
+  }
+  if (r === 'year') return {since: today.slice(0, 4) + '-01-01', until: today, label: 'năm nay'};
+  if (r === 'all') {
+    let min = today;
+    for (const p of inc.data.pages) for (const k of Object.keys(p.daily)) if (k < min && p.daily[k]) min = k;
+    for (const m of inc.data.manual) if (m.date < min) min = m.date;
+    return {since: min, until: today, label: 'từ trước tới nay'};
+  }
+  const n = +r; return {since: addDays(today, 1 - n), until: today, label: `${n} ngày qua`};
+}
+
+const TOOL_NAMES = {
+  ad_breaks: 'Quảng cáo trong video', in_stream_ads: 'Quảng cáo trong video', instream_ads: 'Quảng cáo trong video',
+  reels_ads: 'Quảng cáo trên Reels', ads_on_reels: 'Quảng cáo trên Reels', stars: 'Sao (Stars)',
+  subscriptions: 'Người đăng ký', fan_subscriptions: 'Người đăng ký', content_monetization: 'Kiếm tiền từ nội dung',
+  performance_bonus: 'Tiền thưởng hiệu suất', live: 'Phát trực tiếp',
+};
+const toolName = k => TOOL_NAMES[String(k).toLowerCase()] || String(k).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+
+// Cộng số liệu theo khoảng thời gian + page đang chọn
+function incCompute(since, until) {
+  const pages = inc.data.pages.filter(p => !inc.page || p.id === inc.page);
+  const days = {}, byPage = [], sources = {};
+  let fb = 0, manual = 0;
+  for (const p of pages) {
+    let sum = 0, active = 0;
+    for (const [d, v] of Object.entries(p.daily)) {
+      if (d < since || d > until || !v) continue;
+      sum += v; active++;
+      (days[d] = days[d] || {fb: 0, manual: 0}).fb += v;
+      const tools = p.tools[d], tsum = tools ? Object.values(tools).reduce((a, b) => a + b, 0) : 0;
+      if (tools && Math.abs(tsum - v) < 0.01) {
+        for (const [k, x] of Object.entries(tools)) if (x) sources[toolName(k)] = (sources[toolName(k)] || 0) + x;
+      } else sources['Facebook (chưa tách nguồn)'] = (sources['Facebook (chưa tách nguồn)'] || 0) + v;
+    }
+    fb += sum;
+    byPage.push({p, sum, active});
+  }
+  if (!inc.page) for (const m of inc.data.manual) {
+    if (m.date < since || m.date > until) continue;
+    manual += m.amount;
+    (days[m.date] = days[m.date] || {fb: 0, manual: 0}).manual += m.amount;
+    const key = m.source + ' (nhập tay)';
+    sources[key] = (sources[key] || 0) + m.amount;
+  }
+  return {days, byPage, sources, fb, manual, total: fb + manual};
+}
+
+async function incLoad() {
+  inc.data = await api('/api/income/data', {});
+  $('incCurrency').value = inc.data.currency;
+  if (![...$('incCurrency').options].some(o => o.value === inc.data.currency))
+    $('incCurrency').insertAdjacentHTML('beforeend', `<option>${esc(inc.data.currency)}</option>`), $('incCurrency').value = inc.data.currency;
+  incRender();
+  incWatch(inc.data.state);
+}
+
+function incWatch(state) {
+  clearTimeout(inc.timer);
+  $('incRefresh').disabled = !!(state && state.running);
+  if (state && state.running) {
+    $('incStatus').innerHTML = `<span class="spin"></span> Đang cập nhật ${state.done}/${state.total} page — ${esc(state.step || '')}`;
+    inc.timer = setTimeout(async () => {
+      try {
+        const s = await api('/api/income/status', {});
+        if (s.running) incWatch(s); else { await incLoad(); if (s.error) toast('Lỗi cập nhật thu nhập: ' + s.error); }
+      } catch (e) { toast(e.message); }
+    }, 1200);
+  } else incStatusLine();
+}
+
+function incStatusLine() {
+  const t = inc.data.last_refresh;
+  $('incStatus').textContent = t
+    ? `Cập nhật lần cuối: ${new Date(t * 1000).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'})}` +
+      ' · Số liệu là ước tính của Facebook, chậm khoảng 1 ngày, có thể được điều chỉnh và không gồm tiền thưởng.'
+    : 'Chưa lấy số liệu lần nào. Bấm “Cập nhật từ Facebook”.';
+}
+
+function incRender() {
+  if (!inc.data) return;
+  const d = inc.data;
+  // Bộ lọc page
+  const opts = ['<option value="">Tất cả page</option>'].concat(d.pages.map(p =>
+    `<option value="${esc(p.id)}">${esc(p.name)}${p.hidden ? ' (đang ẩn)' : ''}</option>`));
+  $('incPage').innerHTML = opts.join('');
+  if (!d.pages.some(p => p.id === inc.page)) inc.page = '';
+  $('incPage').value = inc.page;
+  document.querySelectorAll('#incRange button').forEach(b => b.classList.toggle('on', b.dataset.r === inc.range));
+
+  // Cảnh báo
+  const need = d.pages.filter(p => p.status === 'need_scope'), errs = d.pages.filter(p => p.status === 'error'),
+        nodata = d.pages.filter(p => p.status === 'no_data');
+  let warn = '';
+  if (!d.pages.length) warn = 'Chưa kết nối page nào. Vào tab <b>Đăng Facebook</b> → “+ Kết nối tài khoản”.';
+  if (need.length) warn += `<p><b>Thiếu quyền <code>read_insights</code></b> (${need.map(p => esc(p.name)).join(', ')}): Facebook không cho đọc thu nhập.
+    Vào Graph API Explorer, thêm quyền <code>read_insights</code> bên cạnh các quyền cũ, bấm Generate Access Token (chọn tất cả page),
+    rồi kết nối lại ở tab Đăng Facebook. Sau đó bấm “Cập nhật từ Facebook”.</p>`;
+  if (errs.length) warn += `<p>Lỗi khi đọc: ${errs.map(p => `${esc(p.name)} — ${esc(p.error)}`).join('; ')}</p>`;
+  if (nodata.length) warn += `<p class="muted">Chưa có số liệu kiếm tiền: ${nodata.map(p => esc(p.name)).join(', ')}
+    (page chưa bật kiếm tiền, chưa có thu nhập, hoặc page dưới 100 lượt thích).</p>`;
+  $('incWarn').innerHTML = warn; $('incWarn').classList.toggle('hidden', !warn);
+  incStatusLine();
+
+  const R = incRange();
+  const cur = incCompute(R.since, R.until);
+  const n = dayCount(R.since, R.until);
+  let prev = null;
+  if (inc.range !== 'all') {
+    const pu = addDays(R.since, -1), ps = inc.range === 'prev' || inc.range === 'month'
+      ? isoDay(new Date(new Date(R.since + 'T12:00:00').getFullYear(), new Date(R.since + 'T12:00:00').getMonth() - 1, 1))
+      : addDays(pu, 1 - n);
+    prev = incCompute(ps, inc.range === 'month' ? addDays(ps, n - 1) : pu);
+  }
+  // Thẻ số liệu
+  const delta = prev && prev.total ? (cur.total - prev.total) / Math.abs(prev.total) * 100 : null;
+  const best = Object.entries(cur.days).sort((a, b) => (b[1].fb + b[1].manual) - (a[1].fb + a[1].manual))[0];
+  $('incKpis').innerHTML = [
+    ['Tổng thu ' + R.label, incMoney(cur.total), delta == null ? (prev ? 'kỳ trước: 0' : '') :
+      `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(0)}%</span> so với kỳ trước (${incMoney(prev.total)})`],
+    ['Facebook', incMoney(cur.fb), `${cur.byPage.filter(x => x.sum).length} page có thu nhập`],
+    ['Khoản nhập tay', incMoney(cur.manual), inc.page ? 'chỉ tính khi xem tất cả page' : 'YouTube, TikTok, tài trợ…'],
+    ['Trung bình / ngày', incMoney(cur.total / Math.max(1, n)), best ? `cao nhất ${fmtDay(best[0])}: ${incMoney(best[1].fb + best[1].manual)}` : ''],
+  ].map(([k, v, s]) => `<div class="card inc-kpi"><div class="muted">${esc(k)}</div><div class="v">${v}</div><div class="muted s">${s}</div></div>`).join('');
+
+  incChart(R, cur);
+  // Theo page
+  const rows = cur.byPage.slice().sort((a, b) => b.sum - a.sum);
+  const max = Math.max(...rows.map(r => r.sum), 0);
+  const badge = p => ({need_scope: '<span class="inc-tag warn">thiếu quyền</span>', error: '<span class="inc-tag warn">lỗi</span>',
+    no_data: '<span class="inc-tag">chưa có số liệu</span>', never: '<span class="inc-tag">chưa cập nhật</span>',
+    removed: '<span class="inc-tag">đã gỡ</span>'}[p.status] || '');
+  $('incByPage').innerHTML = rows.length ? rows.map(({p, sum, active}) => `
+    <div class="inc-row">
+      ${p.picture ? `<img src="${esc(p.picture)}" alt="">` : '<span class="ph"></span>'}
+      <div class="nm"><div class="t"><b>${esc(p.name)}</b> ${badge(p)}</div>
+        <div class="bar"><i style="width:${max ? Math.max(sum / max * 100, sum ? 1.5 : 0) : 0}%"></i></div></div>
+      <div class="amt"><b>${incMoney(sum)}</b><div class="muted">${cur.fb ? (sum / cur.fb * 100).toFixed(0) : 0}% · ${active} ngày</div></div>
+    </div>`).join('') : '<div class="empty">Chưa có page.</div>';
+  // Theo nguồn
+  const src = Object.entries(cur.sources).sort((a, b) => b[1] - a[1]);
+  const smax = Math.max(...src.map(s => s[1]), 0);
+  $('incBySource').innerHTML = src.length ? src.map(([k, v]) => `
+    <div class="inc-row"><div class="nm"><div class="t">${esc(k)}</div>
+      <div class="bar"><i style="width:${smax ? Math.max(v / smax * 100, 1.5) : 0}%"></i></div></div>
+      <div class="amt"><b>${incMoney(v)}</b><div class="muted">${cur.total ? (v / cur.total * 100).toFixed(0) : 0}%</div></div></div>`).join('')
+    : '<div class="empty">Không có thu nhập trong khoảng này.</div>';
+
+  incVideos(R);
+  incManual(R);
+}
+
+// Biểu đồ cột: một chuỗi (tổng thu theo ngày, hoặc theo tháng khi khoảng dài)
+function incChart(R, cur) {
+  const n = dayCount(R.since, R.until), monthly = n > 120;
+  const buckets = [];
+  if (monthly) {
+    let d = new Date(R.since.slice(0, 7) + '-01T12:00:00');
+    while (isoDay(d) <= R.until) {
+      const key = isoDay(d).slice(0, 7);
+      buckets.push({key, label: `${key.slice(5)}/${key.slice(2, 4)}`, tip: `Tháng ${key.slice(5)}/${key.slice(0, 4)}`, fb: 0, manual: 0});
+      d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12);
+    }
+    const idx = Object.fromEntries(buckets.map((b, i) => [b.key, i]));
+    for (const [day, v] of Object.entries(cur.days)) { const b = buckets[idx[day.slice(0, 7)]]; if (b) { b.fb += v.fb; b.manual += v.manual; } }
+  } else {
+    for (let i = 0; i < n; i++) {
+      const key = addDays(R.since, i), v = cur.days[key] || {fb: 0, manual: 0};
+      buckets.push({key, label: `${key.slice(8)}/${key.slice(5, 7)}`, tip: fmtDay(key), fb: v.fb, manual: v.manual});
+    }
+  }
+  $('incChartTitle').textContent = monthly ? 'Thu nhập theo tháng' : 'Thu nhập theo ngày';
+  $('incTable').innerHTML = `<table class="inc-t"><thead><tr><th>${monthly ? 'Tháng' : 'Ngày'}</th><th>Facebook</th><th>Nhập tay</th><th>Tổng</th></tr></thead><tbody>${
+    buckets.slice().reverse().map(b => `<tr><td>${b.tip}</td><td>${incMoney(b.fb)}</td><td>${incMoney(b.manual)}</td><td><b>${incMoney(b.fb + b.manual)}</b></td></tr>`).join('')}</tbody></table>`;
+
+  const box = $('incChart'), W = Math.max(320, box.clientWidth || 700), H = 220;
+  const padL = 64, padR = 8, padT = 12, padB = 26, iw = W - padL - padR, ih = H - padT - padB;
+  const vals = buckets.map(b => b.fb + b.manual);
+  const maxV = Math.max(...vals, 0);
+  if (!maxV) { box.innerHTML = '<div class="empty" style="padding:70px 0">Không có thu nhập trong khoảng này.</div>'; return; }
+  const step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
+  const y = v => padT + ih - v / top * ih;
+  const slot = iw / buckets.length, bw = Math.max(1, Math.min(28, slot - 2));
+  let svg = '';
+  for (let v = 0; v <= top + 1e-9; v += step)
+    svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="g${v ? '' : ' base'}"/>` +
+           `<text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end">${esc(incMoney(v, true))}</text>`;
+  const every = Math.ceil(buckets.length / Math.max(2, Math.floor(iw / 56)));
+  buckets.forEach((b, i) => {
+    const v = vals[i], x = padL + i * slot + (slot - bw) / 2, h = Math.max(0, y(0) - y(v));
+    if (v > 0) {
+      const r = Math.min(4, bw / 2, h);
+      svg += `<path class="bar" d="M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + bw - r} Q${x + bw},${y(v)} ${x + bw},${y(v) + r} V${y(0)} Z"/>`;
+    }
+    if (i % every === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${b.label}</text>`;
+    svg += `<rect class="hit" data-i="${i}" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${ih}"/>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc($('incChartTitle').textContent)}">${svg}</svg><div class="inc-tip hidden"></div>`;
+  const tip = box.querySelector('.inc-tip');
+  box.querySelectorAll('.hit').forEach(el => {
+    el.onmouseenter = () => {
+      const b = buckets[+el.dataset.i];
+      tip.innerHTML = `<b>${b.tip}</b><div>Tổng: <b>${incMoney(b.fb + b.manual)}</b></div>` +
+        (b.manual ? `<div class="muted">Facebook ${incMoney(b.fb)} · nhập tay ${incMoney(b.manual)}</div>` : '');
+      tip.classList.remove('hidden');
+      const x = (+el.getAttribute('x') + slot / 2) / W * box.clientWidth;
+      tip.style.left = Math.min(Math.max(x, 80), box.clientWidth - 80) + 'px';
+      el.classList.add('on');
+    };
+    el.onmouseleave = () => { tip.classList.add('hidden'); el.classList.remove('on'); };
+  });
+}
+function niceStep(raw) {
+  if (raw <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+
+function incVideos(R) {
+  const names = Object.fromEntries(inc.data.pages.map(p => [p.id, p.name]));
+  const s = new Date(R.since + 'T00:00:00') / 1000, e = new Date(R.until + 'T23:59:59') / 1000;
+  let list = inc.data.videos.filter(v => (!inc.page || v.page_id === inc.page) && v.created >= s && v.created <= e &&
+                                         (!$('incAppOnly').checked || v.app_file));
+  const rpm = v => v.views && v.earnings != null ? v.earnings / v.views * 1000 : -1;
+  const key = {earn: v => v.earnings ?? -1, views: v => v.views ?? -1, rpm, new: v => v.created}[$('incSort').value];
+  list.sort((a, b) => key(b) - key(a));
+  const total = list.length; list = list.slice(0, 100);
+  $('incVideos').innerHTML = list.length ? `<table class="inc-t"><thead><tr><th>Video</th><th>Page</th><th>Ngày đăng</th>
+    <th class="r">Lượt xem</th><th class="r">Thu nhập</th><th class="r">/1000 lượt</th></tr></thead><tbody>${list.map(v => `<tr>
+      <td class="vt"><a href="#" data-fburl="${esc(v.url)}" title="${esc(v.title)}">${esc(v.title || '(không tiêu đề)')}</a>
+        <span class="inc-tag">${v.kind === 'reel' ? 'Reels' : 'Video'}</span>${v.app_file ? `<span class="inc-tag app" title="${esc(v.app_file)}">từ app</span>` : ''}</td>
+      <td>${esc(names[v.page_id] || '')}</td><td>${new Date(v.created * 1000).toLocaleDateString('vi-VN')}</td>
+      <td class="r">${fmtNum(v.views)}</td><td class="r"><b>${v.earnings == null ? '—' : incMoney(v.earnings)}</b></td>
+      <td class="r">${rpm(v) < 0 ? '—' : incMoney(rpm(v))}</td></tr>`).join('')}</tbody></table>` +
+      (total > list.length ? `<div class="muted" style="margin-top:6px">Hiện 100/${total} video.</div>` : '')
+    : '<div class="empty">Không có video nào đăng trong khoảng này (app cập nhật video đăng trong 90 ngày gần nhất).</div>';
+}
+
+function incManual(R) {
+  const list = inc.data.manual.filter(m => m.date >= R.since && m.date <= R.until).slice().reverse();
+  const srcs = [...new Set(['YouTube', 'TikTok', 'Tài trợ', 'Affiliate', ...inc.data.manual.map(m => m.source)])];
+  $('incSources').innerHTML = srcs.map(s => `<option value="${esc(s)}">`).join('');
+  $('incManual').innerHTML = list.length ? list.map(m => `<div class="inc-row man">
+      <div class="nm"><div class="t"><b>${esc(m.source)}</b> <span class="muted">${fmtDay(m.date)}${m.note ? ' · ' + esc(m.note) : ''}</span></div></div>
+      <div class="amt"><b>${incMoney(m.amount)}</b></div>
+      <button class="icon ghost" data-incdel="${esc(m.id)}" title="Xoá khoản này">✕</button></div>`).join('')
+    : '<div class="empty">Chưa có khoản nhập tay nào trong khoảng này.</div>';
+}
+
+// ---- Sự kiện
+$('incRange').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { inc.range = b.dataset.r; incSaveView(); incRender(); } });
+$('incPage').onchange = () => { inc.page = $('incPage').value; incSaveView(); incRender(); };
+$('incSort').onchange = $('incAppOnly').onchange = () => inc.data && incVideos(incRange());
+$('incCurrency').onchange = async () => {
+  try { inc.data.currency = (await api('/api/income/currency', {currency: $('incCurrency').value})).currency; incRender(); }
+  catch (e) { toast(e.message); }
+};
+$('incTableToggle').onclick = () => {
+  inc.table = !inc.table;
+  $('incTable').classList.toggle('hidden', !inc.table); $('incChart').classList.toggle('hidden', inc.table);
+  $('incTableToggle').textContent = inc.table ? 'Xem biểu đồ' : 'Xem dạng bảng';
+};
+$('incRefresh').onclick = async () => { try { incWatch(await api('/api/income/refresh', {})); } catch (e) { toast(e.message); } };
+async function incExport(kind) {
+  const R = incRange();
+  try {
+    const r = await api('/api/income/export', {kind, since: R.since, until: R.until, pages: inc.page ? [inc.page] : null});
+    if (r.path) toast('Đã lưu ' + baseName(r.path));
+  } catch (e) { toast(e.message); }
+}
+$('incExport').onclick = () => incExport('daily');
+$('incExportVid').onclick = () => incExport('videos');
+$('incAddDate').value = isoDay(new Date());
+$('incAddBtn').onclick = async () => {
+  try {
+    await api('/api/income/add', {date: $('incAddDate').value, source: $('incAddSource').value,
+                                 amount: $('incAddAmount').value, note: $('incAddNote').value});
+    $('incAddAmount').value = ''; $('incAddNote').value = '';
+    await incLoad();
+  } catch (e) { toast(e.message); }
+};
+$('incAddAmount').addEventListener('keydown', e => { if (e.key === 'Enter') $('incAddBtn').click(); });
+$('incManual').addEventListener('click', async e => {
+  const b = e.target.closest('[data-incdel]'); if (!b || !confirm('Xoá khoản thu này?')) return;
+  await api('/api/income/delete', {id: b.dataset.incdel}); await incLoad();
+});
+$('incVideos').addEventListener('click', e => {
+  const a = e.target.closest('[data-fburl]'); if (!a) return;
+  e.preventDefault(); if (a.dataset.fburl) api('/api/fb/open-url', {url: a.dataset.fburl});
+});
+let incResize;
+window.addEventListener('resize', () => { clearTimeout(incResize); incResize = setTimeout(() => {
+  if (!$('tab-income').classList.contains('hidden') && inc.data) incChart(incRange(), incCompute(incRange().since, incRange().until)); }, 150); });
+
+async function incShow() {
+  try {
+    await incLoad();
+    const stale = Date.now() / 1000 - (inc.data.last_refresh || 0) > 6 * 3600;
+    if (stale && inc.data.pages.some(p => !p.hidden && p.status !== 'removed') && !inc.data.state.running)
+      incWatch(await api('/api/income/refresh', {}));  // lâu chưa cập nhật: tự lấy số liệu mới
+  } catch (e) { toast(e.message); }
+}
 
 // ============================================================ Khởi động
 (async () => {
   settings = await api('/api/settings');
   $('outdir').textContent = settings.outdir;
-  $('exportDir').textContent = settings.export_dir;
   $('audioFormat').value = settings.audio_format;
   $('subs').checked = !!settings.subs;
   fillQualities(null);
   setMode(settings.mode);
   await reloadTemplates();
+  await loadOcTemplates();
   let tab = 'download'; try { tab = localStorage.getItem('tab') || tab; } catch {}
   setTab(tab);
   refreshJobs();

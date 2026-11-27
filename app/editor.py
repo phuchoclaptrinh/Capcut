@@ -30,6 +30,19 @@ SYSTEM_FONTS = [
 ]
 
 
+def media_root():
+    """Thư mục gốc cho video tải về / video xuất mặc định.
+
+    Bản cài (app nằm trong thư mục ẩn AppData) dùng thư mục Videos/YT Downloader cho dễ tìm; chạy từ mã nguồn thì
+    dùng thư mục dự án như trước.
+    """
+    local = os.environ.get('LOCALAPPDATA')
+    root = APP_DIR.parent
+    if local and str(root).lower().startswith(str(Path(local)).lower()):
+        return Path.home() / 'Videos' / 'YT Downloader'
+    return root
+
+
 def _ffmpeg(name='ffmpeg'):
     return shutil.which(name) or name
 
@@ -356,8 +369,14 @@ def encoder_name():
 # ---------------------------------------------------------------- Render
 
 def clean_title(path):
-    """Tên file -> tiêu đề: bỏ đuôi và mã ngôn ngữ kiểu ' [vi]'."""
-    return re.sub(r'\s*\[[A-Za-z0-9-]+\]$', '', Path(path).stem)
+    """Tên file -> tiêu đề: bỏ đuôi, mã ngôn ngữ kiểu ' [vi]', tên trang tải + mã video ở đầu
+    (vd. 'YTSave.to_YouTube_Media_50tdYXozo84_') và chất lượng ở cuối (vd. '_001_1080p')."""
+    s = re.sub(r'\s*\[[A-Za-z0-9-]+\]$', '', Path(path).stem)
+    s = re.sub(r'^[\w-]+(?:\.[\w-]+)*\.(?:to|com|net|org|app|io|cc|me|tv|biz|info)[ _-]+'
+               r'(?:YouTube[ _-]+(?:Media|Video)[ _-]+)?(?:[A-Za-z0-9_-]{11}[ _-]+)?', '', s, flags=re.I)
+    s = re.sub(r'(?:[ _-]+\d{1,3})?[ _-]+\(?\d{3,4}p\d*\)?$', '', s, flags=re.I)
+    s = re.sub(r'\s+', ' ', s.replace('_', ' ')).strip()
+    return s or Path(path).stem
 
 
 def unique_path(path):

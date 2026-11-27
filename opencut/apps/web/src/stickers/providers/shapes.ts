@@ -1,5 +1,7 @@
 import { buildGraphicPreviewUrl, buildDefaultGraphicInstance, graphicsRegistry, registerDefaultGraphics } from "@/graphics";
 import type { ParamValues } from "@/params";
+import { AUDIO_WAVE_ID } from "@/graphics/wave-audio";
+import { WAVE_STYLES, type WaveStyle } from "@/graphics/wave-styles";
 import { buildStickerId, parseStickerId } from "../sticker-id";
 import type {
 	StickerBrowseResult,
@@ -9,6 +11,25 @@ import type {
 } from "../types";
 
 const SHAPES_PROVIDER_ID = "shapes";
+
+/** Thông số mặc định riêng cho từng kiểu sóng âm (cho vừa mắt ngay khi thêm). */
+const WAVE_STYLE_PRESET_PARAMS: Record<WaveStyle, ParamValues> = {
+	mirror: {},
+	bars: { bars: 40, colorMode: "gradientH", color: "#ff4fd8", color2: "#7b5cff" },
+	thin: { bars: 72, color: "#00e5ff" },
+	pill: { bars: 28, colorMode: "gradientH", color: "#ffb000", color2: "#ff3d00" },
+	dots: { bars: 24, waveHeight: 70, color: "#ffd166" },
+	ledMirror: { bars: 22, waveHeight: 70, colorMode: "gradientH", color: "#00ffa3", color2: "#00b3ff" },
+	bottom: { bars: 32, waveHeight: 70, taper: false, colorMode: "gradientV", color: "#ffffff", color2: "#ff5c8a" },
+	pillBottom: { bars: 20, waveHeight: 70, taper: false, colorMode: "gradientV", color: "#7cc8ff", color2: "#2050ff" },
+	led: { bars: 20, waveHeight: 70, taper: false, colorMode: "gradientV", color: "#ff3b3b", color2: "#3bff6b" },
+	hill: { bars: 96, waveHeight: 70, colorMode: "gradientV", color: "#ffffff", color2: "#4fa3ff" },
+	top: { bars: 32, waveHeight: 70, taper: false, color: "#ff6b9a" },
+	vertical: { bars: 32, waveWidth: 60, waveHeight: 90, colorMode: "rainbow" },
+	circle: { bars: 72, waveWidth: 100, waveHeight: 100, colorMode: "rainbow" },
+	ring: { bars: 60, waveWidth: 100, waveHeight: 100, colorMode: "radial", color: "#ffffff", color2: "#00c2ff" },
+	arc: { bars: 40, waveWidth: 100, waveHeight: 70, colorMode: "rainbow" },
+};
 
 type ShapeGraphicPreset = {
 	shapeKey: string;
@@ -43,11 +64,23 @@ const LEGACY_SHAPE_PRESETS: Record<string, ShapeGraphicPreset> = {
 
 function getShapePresets(): ShapeGraphicPreset[] {
 	registerDefaultGraphics();
-	return graphicsRegistry.getAll().map((definition) => ({
-		shapeKey: definition.id,
-		name: definition.name,
-		definitionId: definition.id,
-	}));
+	return graphicsRegistry.getAll().flatMap((definition): ShapeGraphicPreset[] =>
+		definition.id === AUDIO_WAVE_ID
+			? // Sóng âm: mỗi kiểu vẽ là một nhãn dán riêng (nền trong suốt)
+				WAVE_STYLES.map((style) => ({
+					shapeKey: style.value === "mirror" ? AUDIO_WAVE_ID : `${AUDIO_WAVE_ID}-${style.value}`,
+					name: `Sóng âm · ${style.label}`,
+					definitionId: AUDIO_WAVE_ID,
+					params: { style: style.value, ...WAVE_STYLE_PRESET_PARAMS[style.value] },
+				}))
+			: [
+					{
+						shapeKey: definition.id,
+						name: definition.name,
+						definitionId: definition.id,
+					},
+				],
+	);
 }
 
 function getShapePreset({

@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { FaDiscord } from "react-icons/fa6";
 import { ExportButton } from "./export-button";
 import { BatchExportButton } from "./batch-export-button";
+import { SaveTemplateButton } from "./save-template-button";
 import { FeedbackPopover } from "@/feedback/components/feedback-popover";
 import { ThemeToggle } from "../theme-toggle";
 import { DEFAULT_LOGO_URL } from "@/site/brand";
@@ -37,6 +38,7 @@ export function EditorHeader() {
 			</div>
 			<nav className="flex items-center gap-2">
 				<FeedbackPopover />
+				<SaveTemplateButton />
 				<BatchExportButton />
 				<ExportButton />
 				<ThemeToggle />

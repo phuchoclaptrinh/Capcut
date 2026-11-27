@@ -1,10 +1,17 @@
-import { useEffect, useReducer, useState, type RefObject } from "react";
+import {
+	useEffect,
+	useReducer,
+	useState,
+	type DragEvent,
+	type RefObject,
+} from "react";
 import { useEditor } from "@/editor/use-editor";
 import { useCommittedRef } from "@/hooks/use-committed-ref";
 import {
 	DragDropController,
 	type DragDropConfig,
 } from "@/timeline/controllers/drag-drop-controller";
+import type { PointerDragEvent } from "@/timeline/drag-source";
 
 interface UseTimelineDragDropProps {
 	containerRef: RefObject<HTMLDivElement | null>;
@@ -44,6 +51,19 @@ export function useTimelineDragDrop({
 	const [, rerender] = useReducer((n: number) => n + 1, 0);
 	useEffect(() => controller.subscribe(rerender), [controller]);
 	useEffect(() => () => controller.destroy(), [controller]);
+
+	// Kéo bằng chuột (app desktop): cùng logic thả như kéo-thả HTML5
+	useEffect(() => {
+		const asDragEvent = (event: PointerDragEvent) =>
+			event as unknown as DragEvent;
+		return editor.timeline.dragSource.registerPointerTarget({
+			getElement: () => containerRef.current,
+			enter: (event) => controller.onDragEnter(asDragEvent(event)),
+			over: (event) => controller.onDragOver(asDragEvent(event)),
+			leave: (event) => controller.onDragLeave(asDragEvent(event)),
+			drop: (event) => controller.onDrop(asDragEvent(event)),
+		});
+	}, [editor, controller, containerRef]);
 
 	return {
 		isDragOver: controller.isDragOver,

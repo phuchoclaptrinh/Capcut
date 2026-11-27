@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useEditor } from "@/editor/use-editor";
 import type { TimelineDragData } from "@/timeline/drag";
+import { shouldUsePointerDrag } from "@/timeline/drag-source";
 import { cn } from "@/utils/ui";
 import type { MediaTime } from "@/wasm";
 
@@ -31,6 +32,8 @@ export interface DraggableItemProps {
 	isDraggable?: boolean;
 }
 
+const DRAG_THRESHOLD_PX = 5;
+
 export function DraggableItem({
 	name,
 	preview,
@@ -47,6 +50,7 @@ export function DraggableItem({
 	isDraggable = true,
 }: DraggableItemProps) {
 	const [isDragging, setIsDragging] = useState(false);
+	const [usePointerDrag] = useState(shouldUsePointerDrag);
 	const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 });
 	const dragRef = useRef<HTMLDivElement>(null);
 	const editor = useEditor();
@@ -92,6 +96,63 @@ export function DraggableItem({
 		editor.timeline.dragSource.end();
 	};
 
+	// App desktop (WebView2): kéo bằng chuột thay cho kéo-thả HTML5 để tránh lỗi khoá khung trình duyệt
+	const pointerMode = isDraggable && usePointerDrag;
+	const handlePointerDown = (event: React.PointerEvent) => {
+		if (event.button !== 0) return;
+		if ((event.target as HTMLElement).closest("button")) return; // nút “+”
+		event.preventDefault();
+		const source = editor.timeline.dragSource;
+		const startX = event.clientX;
+		const startY = event.clientY;
+		let started = false;
+		let last = { clientX: startX, clientY: startY };
+
+		const onMove = (e: PointerEvent) => {
+			last = { clientX: e.clientX, clientY: e.clientY };
+			if (!started) {
+				if (Math.hypot(e.clientX - startX, e.clientY - startY) < DRAG_THRESHOLD_PX) return;
+				started = true;
+				source.beginPointer({ dragData });
+				document.body.style.userSelect = "none";
+				document.body.style.cursor = "grabbing";
+				setIsDragging(true);
+			}
+			setDragPosition({ x: e.clientX, y: e.clientY });
+			source.movePointer({ clientX: e.clientX, clientY: e.clientY });
+		};
+		const finish = ({ e, cancelled }: { e: { clientX: number; clientY: number }; cancelled: boolean }) => {
+			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("pointerup", onUp);
+			window.removeEventListener("pointercancel", onCancel);
+			window.removeEventListener("keydown", onKey);
+			window.removeEventListener("blur", onBlur);
+			if (!started) return;
+			document.body.style.userSelect = "";
+			document.body.style.cursor = "";
+			setIsDragging(false);
+			source.endPointer({ clientX: e.clientX, clientY: e.clientY, cancelled });
+		};
+		const onUp = (e: PointerEvent) => finish({ e, cancelled: false });
+		const onCancel = (e: PointerEvent) => finish({ e, cancelled: true });
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") finish({ e: last, cancelled: true });
+		};
+		const onBlur = () => finish({ e: last, cancelled: true });
+		window.addEventListener("pointermove", onMove);
+		window.addEventListener("pointerup", onUp);
+		window.addEventListener("pointercancel", onCancel);
+		window.addEventListener("keydown", onKey);
+		window.addEventListener("blur", onBlur);
+	};
+	const dragHandlers = pointerMode
+		? { draggable: false, onPointerDown: handlePointerDown }
+		: {
+				draggable: isDraggable,
+				onDragStart: isDraggable ? handleDragStart : undefined,
+				onDragEnd: isDraggable ? handleDragEnd : undefined,
+			};
+
 	return (
 		<>
 			{variant === "card" ? (
@@ -111,10 +172,9 @@ export function DraggableItem({
 								"bg-accent relative overflow-hidden",
 								isRounded && "rounded-sm",
 								isDraggable && "[&::-webkit-drag-ghost]:opacity-0",
+								pointerMode && "touch-none [&_img]:pointer-events-none",
 							)}
-							draggable={isDraggable}
-							onDragStart={isDraggable ? handleDragStart : undefined}
-							onDragEnd={isDraggable ? handleDragEnd : undefined}
+							{...dragHandlers}
 						>
 							{preview}
 							{!isDragging && (
@@ -149,11 +209,10 @@ export function DraggableItem({
 						className={cn(
 							"flex h-8 w-full cursor-default items-center gap-3 px-1 outline-none",
 							isDraggable && "[&::-webkit-drag-ghost]:opacity-0",
+							pointerMode && "touch-none [&_img]:pointer-events-none",
 							className,
 						)}
-						draggable={isDraggable}
-						onDragStart={isDraggable ? handleDragStart : undefined}
-						onDragEnd={isDraggable ? handleDragEnd : undefined}
+						{...dragHandlers}
 					>
 						<div className="size-6 shrink-0 overflow-hidden rounded-sm">
 							{preview}

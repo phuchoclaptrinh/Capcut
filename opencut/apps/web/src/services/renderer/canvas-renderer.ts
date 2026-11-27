@@ -50,14 +50,22 @@ export class CanvasRenderer {
 		this.context = surface.context;
 	}
 
-	async render({ node, time }: { node: AnyBaseNode; time: number }) {
+	async render({
+		node,
+		time,
+		clearColor,
+	}: {
+		node: AnyBaseNode;
+		time: number;
+		clearColor?: [number, number, number, number];
+	}) {
 		await measureSpanAsync({
 			name: "resolve",
 			fn: () => resolveRenderTree({ node, renderer: this, time }),
 		});
 		const { frame, textures } = await measureSpanAsync({
 			name: "buildFrame",
-			fn: () => buildFrameDescriptor({ node, renderer: this }),
+			fn: () => buildFrameDescriptor({ node, renderer: this, clearColor }),
 		});
 		wasmCompositor.ensureInitialized({
 			width: this.width,
@@ -77,14 +85,19 @@ export class CanvasRenderer {
 		node,
 		time,
 		targetCanvas,
+		clearColor,
 	}: {
 		node: AnyBaseNode;
 		time: number;
-		targetCanvas: HTMLCanvasElement;
+		targetCanvas: HTMLCanvasElement | OffscreenCanvas;
+		clearColor?: [number, number, number, number];
 	}) {
-		await this.render({ node, time });
+		await this.render({ node, time, clearColor });
 
-		const ctx = targetCanvas.getContext("2d");
+		const ctx =
+			targetCanvas instanceof OffscreenCanvas
+				? targetCanvas.getContext("2d")
+				: targetCanvas.getContext("2d");
 		if (!ctx) {
 			throw new Error("Failed to get target canvas context");
 		}

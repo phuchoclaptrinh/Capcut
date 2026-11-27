@@ -1,5 +1,6 @@
 "use client";
 
+import { waveStateToken } from "@/graphics/wave-audio";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useDeepCompareEffect from "use-deep-compare-effect";
 import { useEditor } from "@/editor/use-editor";
@@ -141,6 +142,7 @@ function PreviewCanvas({
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const lastFrameRef = useRef(-1);
 	const lastSceneRef = useRef<RootNode | null>(null);
+	const lastWaveRef = useRef("");
 	const renderingRef = useRef(false);
 	const { width: nativeWidth, height: nativeHeight } = usePreviewSize();
 	const viewportSize = useContainerSize({ containerRef: viewportRef });
@@ -194,12 +196,16 @@ function PreviewCanvas({
 		);
 		const frame = Math.floor(renderTime / ticksPerFrame);
 
+		// Âm thanh cho nhãn dán sóng âm dựng xong thì vẽ lại cả khi đang dừng
+		const waveToken = waveStateToken();
 		if (
 			frame === lastFrameRef.current &&
-			renderTree === lastSceneRef.current
+			renderTree === lastSceneRef.current &&
+			waveToken === lastWaveRef.current
 		) {
 			return;
 		}
+		lastWaveRef.current = waveToken;
 
 		renderingRef.current = true;
 		lastSceneRef.current = renderTree;

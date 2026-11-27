@@ -4,6 +4,12 @@ import { createTimelineAudioBuffer } from "@/media/audio";
 import type { MediaAsset } from "@/media/types";
 import type { TProjectSettings } from "@/project/types";
 import { calculateTotalDuration, type SceneTracks } from "@/timeline";
+import {
+	provideWaveAudio,
+	tracksHaveAudioWave,
+	waitWaveAudio,
+	waveAudioKey,
+} from "@/graphics/wave-audio";
 import { buildScene } from "./scene-builder";
 import { SceneExporter } from "./scene-exporter";
 
@@ -50,6 +56,12 @@ export async function exportTimeline({
 			});
 		}
 
+		const hasWave = tracksHaveAudioWave({ tracks });
+		if (hasWave && audioBuffer) {
+			// Sóng âm dùng luôn bản trộn âm thanh vừa dựng
+			provideWaveAudio({ key: waveAudioKey({ tracks, mediaAssets, duration }), buffer: audioBuffer });
+		}
+
 		const scene = buildScene({
 			tracks,
 			mediaAssets,
@@ -57,6 +69,7 @@ export async function exportTimeline({
 			canvasSize,
 			background: settings.background,
 		});
+		if (hasWave) await waitWaveAudio();
 
 		const exporter = new SceneExporter({
 			width: canvasSize.width,

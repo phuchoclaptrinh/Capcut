@@ -1,4 +1,5 @@
 import type { MediaAsset } from "@/media/types";
+import { fitTitleElement } from "./fit-title";
 import type {
 	SceneTracks,
 	TimelineElement,
@@ -37,6 +38,17 @@ export function titleFromFileName({ name }: { name: string }): string {
 	return name.replace(/\.[^.]+$/, "").replace(/\s*\[[A-Za-z0-9-]+\]$/, "");
 }
 
+/** Tiêu đề -> tên file hợp lệ trên Windows. */
+export function fileNameFromTitle({ title }: { title: string }): string {
+	return (
+		title
+			// biome-ignore lint/suspicious/noControlCharactersInRegex: ký tự điều khiển không được có trong tên file
+			.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+			.replace(/^[\s.]+|[\s.]+$/g, "")
+			.slice(0, 180) || "video"
+	);
+}
+
 function endOf(element: TimelineElement): MediaTime {
 	return addMediaTime({ a: element.startTime, b: element.duration });
 }
@@ -44,11 +56,17 @@ function endOf(element: TimelineElement): MediaTime {
 function withTitle<T extends TimelineElement>({
 	element,
 	title,
+	titleIds,
 }: {
 	element: T;
 	title: string;
+	titleIds?: ReadonlySet<string>;
 }): T {
 	if (element.type !== "text") return element;
+	// Lớp chữ được chọn làm tiêu đề: thay cả nội dung bằng tiêu đề của video
+	if (titleIds?.has(element.id)) {
+		return { ...element, params: { ...element.params, content: title } };
+	}
 	const content = element.params.content;
 	if (typeof content !== "string" || !content.includes(TITLE_PLACEHOLDER)) {
 		return element;
@@ -65,7 +83,7 @@ function withTitle<T extends TimelineElement>({
 /**
  * Tạo timeline cho một video mới từ timeline mẫu.
  *
- * - Video chính được thay bằng `asset` (phát trọn video mới).
+ * - Video chính được thay bằng `asset` (phát trọn video mới, bỏ `trimStartSeconds` giây đầu nếu có).
  * - Lớp kéo dài tới hết video mẫu (chữ, logo...) được kéo dài/rút ngắn theo video mới.
  * - Lớp nằm sau video mẫu (outro) được dời theo.
  * - Lớp nằm giữa video giữ nguyên, bị cắt nếu video mới ngắn hơn.
@@ -76,19 +94,42 @@ export function buildBatchVariant({
 	templateVideo,
 	asset,
 	title,
+	trimStartSeconds = 0,
+	titleElementIds,
+	canvasSize,
 }: {
 	tracks: SceneTracks;
 	templateVideo: VideoElement;
 	asset: MediaAsset;
 	title: string;
+	/** Bỏ đoạn đầu video mới (vd. intro), tính theo giây của video nguồn. */
+	trimStartSeconds?: number;
+	/** Các lớp chữ được chọn làm tiêu đề (thay cả nội dung), ngoài các chữ có {title}. */
+	titleElementIds?: readonly string[];
+	/** Có thì tiêu đề dài được tự xuống dòng/co chữ cho vừa khung (cần nạp font trước). */
+	canvasSize?: { width: number; height: number };
 }): SceneTracks {
+	const titleIds = titleElementIds?.length ? new Set(titleElementIds) : undefined;
+	const titled = <T extends TimelineElement>(element: T): T => {
+		const result = withTitle({ element, title, titleIds });
+		if (
+			!canvasSize ||
+			result.type !== "text" ||
+			element.type !== "text" ||
+			result.params.content === element.params.content
+		) {
+			return result;
+		}
+		return fitTitleElement({ element: result, canvasSize }) as T;
+	};
 	if (!asset.duration) {
 		throw new Error(`Không đọc được thời lượng của ${asset.name}`);
 	}
+	const trim = Math.max(0, Math.min(trimStartSeconds || 0, asset.duration - 0.5));
 
 	const sourceDuration = mediaTimeFromSeconds({ seconds: asset.duration });
 	const rate = templateVideo.retime?.rate ?? 1;
-	const newDuration = mediaTimeFromSeconds({ seconds: asset.duration / rate });
+	const newDuration = mediaTimeFromSeconds({ seconds: (asset.duration - trim) / rate });
 	const oldEnd = endOf(templateVideo);
 	const newEnd = addMediaTime({ a: templateVideo.startTime, b: newDuration });
 	const delta = subMediaTime({ a: newEnd, b: oldEnd });
@@ -104,7 +145,7 @@ export function buildBatchVariant({
 				...element,
 				mediaId: asset.id,
 				name: asset.name,
-				trimStart: ZERO_MEDIA_TIME,
+				trimStart: trim > 0 ? mediaTimeFromSeconds({ seconds: trim }) : ZERO_MEDIA_TIME,
 				trimEnd: ZERO_MEDIA_TIME,
 				sourceDuration,
 				duration: newDuration,
@@ -116,12 +157,9 @@ export function buildBatchVariant({
 
 		// Nằm sau video mẫu (outro): dời theo
 		if (start >= oldEnd - tolerance && start > templateVideo.startTime) {
-			return withTitle({
-				element: {
-					...element,
-					startTime: addMediaTime({ a: start, b: delta }),
-				},
-				title,
+			return titled({
+				...element,
+				startTime: addMediaTime({ a: start, b: delta }),
 			});
 		}
 
@@ -133,12 +171,9 @@ export function buildBatchVariant({
 		if (targetEnd > newEnd) targetEnd = newEnd;
 		if (targetEnd <= start) return null;
 
-		return withTitle({
-			element: {
-				...element,
-				duration: subMediaTime({ a: targetEnd, b: start }),
-			},
-			title,
+		return titled({
+			...element,
+			duration: subMediaTime({ a: targetEnd, b: start }),
 		});
 	};
 

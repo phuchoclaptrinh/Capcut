@@ -1,4 +1,4 @@
-import { mediaTimeToSeconds, roundMediaTime } from "@/wasm";
+import { TICKS_PER_SECOND, mediaTimeToSeconds, roundMediaTime } from "@/wasm";
 import { getElementLocalTime } from "@/animation";
 import { resolveEffectParamsAtTime } from "@/animation/effect-param-channel";
 import {
@@ -309,6 +309,7 @@ function resolveGraphicNode({
 			element: node.params,
 			localTime: visualState.localTime,
 		}),
+		timeSeconds: context.time / TICKS_PER_SECOND,
 	};
 }
 

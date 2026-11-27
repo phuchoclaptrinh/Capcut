@@ -7,6 +7,8 @@ export interface GraphicRenderContext {
 	params: ParamValues;
 	width: number;
 	height: number;
+	/** Thời điểm trên timeline (giây) khi dựng hình; không có khi vẽ ảnh xem trước. */
+	time?: number;
 }
 
 export interface GraphicDefinition {
@@ -15,6 +17,8 @@ export interface GraphicDefinition {
 	keywords: string[];
 	params: ParamDefinition[];
 	render(context: GraphicRenderContext): void;
+	/** Hình thay đổi theo thời gian (vd. sóng âm): mã để biết khi nào cần vẽ lại. */
+	cacheToken?(context: { params: ParamValues; time?: number }): string;
 }
 
 export interface GraphicInstance {

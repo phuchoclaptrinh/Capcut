@@ -9,6 +9,7 @@ import { videoCache } from "@/services/video-cache/service";
 import type { SceneTracks } from "@/timeline";
 import { getElementFontFamilies } from "@/timeline/element-utils";
 import { generateUUID } from "@/utils/id";
+import type { FastVideo } from "./fast";
 import {
 	BATCH_CHANNEL,
 	getDesktopBridge,
@@ -19,6 +20,7 @@ import {
 import {
 	buildBatchVariant,
 	findTemplateVideo,
+	fileNameFromTitle,
 	titleFromFileName,
 } from "./variant";
 
@@ -32,7 +34,13 @@ export type BatchItemStatus =
 
 export interface BatchItem {
 	id: string;
-	file: File;
+	name: string;
+	/** Tiêu đề thay cho {title} và làm tên file xuất; mặc định lấy từ tên file. */
+	title: string;
+	/** Video chọn trong trình duyệt (xuất bằng OpenCut). */
+	file?: File;
+	/** Video chọn qua app desktop (xuất nhanh bằng ffmpeg). */
+	video?: FastVideo;
 	status: BatchItemStatus;
 	progress: number;
 	outputName?: string;
@@ -109,7 +117,7 @@ async function uniqueName({
  * Đọc video thành media tạm thời. Không dùng processMediaAssets vì hàm đó đòi đủ chỗ
  * lưu file trong trình duyệt, trong khi xuất hàng loạt không lưu video vào project.
  */
-async function readAsset({ file }: { file: File }): Promise<MediaAsset> {
+export async function readAsset({ file }: { file: File }): Promise<MediaAsset> {
 	const data = await readVideoFile({ file });
 	if (!data.canDecode) {
 		throw new Error(
@@ -308,10 +316,11 @@ export async function runBatchExport({
 		let asset: MediaAsset | null = null;
 		let outputName: string | null = null;
 		try {
+			if (!item.file) throw new Error("Thiếu file video");
 			onUpdate({ id: item.id, patch: { status: "preparing", progress: 0 } });
 			asset = await readAsset({ file: item.file });
 
-			const title = titleFromFileName({ name: item.file.name });
+			const title = item.title.trim() || titleFromFileName({ name: item.name });
 			const variant = buildBatchVariant({
 				tracks,
 				templateVideo,
@@ -320,7 +329,7 @@ export async function runBatchExport({
 			});
 			outputName = await uniqueName({
 				directory,
-				base: title,
+				base: fileNameFromTitle({ title }),
 				extension,
 				reserved,
 			});

@@ -22,5 +22,13 @@ node_modules/
 .turbo/
 
 # Bí mật
+app/facebook.json
+app/income.json
+app/income.tmp
+app/facebook.tmp
 .env*
 !.env.example
+
+# Mẫu OpenCut
+app/oc_templates/
+/dist/

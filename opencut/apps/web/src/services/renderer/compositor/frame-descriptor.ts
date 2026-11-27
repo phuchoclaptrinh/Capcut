@@ -30,9 +30,11 @@ import { DEFAULT_GRAPHIC_SOURCE_SIZE } from "@/graphics";
 export async function buildFrameDescriptor({
 	node,
 	renderer,
+	clearColor = [0, 0, 0, 1],
 }: {
 	node: AnyBaseNode;
 	renderer: CanvasRenderer;
+	clearColor?: [number, number, number, number];
 }): Promise<{
 	frame: FrameDescriptor;
 	textures: TextureUploadDescriptor[];
@@ -56,7 +58,7 @@ export async function buildFrameDescriptor({
 			width: renderer.width,
 			height: renderer.height,
 			clear: {
-				color: [0, 0, 0, 1],
+				color: clearColor,
 			},
 			items,
 		},
@@ -224,7 +226,10 @@ async function collectVisualSourceNode({
 
 	const source =
 		node instanceof GraphicNode
-			? node.getSource({ resolvedParams: node.resolved.resolvedParams })
+			? node.getSource({
+					resolvedParams: node.resolved.resolvedParams,
+					time: node.resolved.timeSeconds,
+				})
 			: node.resolved.source;
 	if (!source) {
 		return;

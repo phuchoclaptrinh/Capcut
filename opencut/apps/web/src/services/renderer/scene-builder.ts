@@ -1,4 +1,5 @@
 import type { SceneTracks, TimelineTrack } from "@/timeline";
+import { ensureWaveAudio, isWaveSuppressed, tracksHaveAudioWave } from "@/graphics/wave-audio";
 import type { MediaAsset } from "@/media/types";
 import { RootNode } from "./nodes/root-node";
 import { VideoNode } from "./nodes/video-node";
@@ -233,6 +234,17 @@ export function buildScene({
 }: BuildSceneParams) {
 	const rootNode = new RootNode({ duration });
 	const mediaMap = new Map(mediaAssets.map((m) => [m.id, m]));
+
+	// Nhãn dán sóng âm cần bản trộn âm thanh của timeline (dựng ngầm, có rồi thì thôi).
+	// Xuất nhanh không cần: sóng do ffmpeg vẽ.
+	if (!isWaveSuppressed() && tracksHaveAudioWave({ tracks })) {
+		void ensureWaveAudio({
+			tracks,
+			mediaAssets,
+			duration,
+			debounceMs: isPreview ? 500 : 0,
+		});
+	}
 
 	const visibleTracks = [
 		...tracks.overlay.filter((track) => !("hidden" in track && track.hidden)),

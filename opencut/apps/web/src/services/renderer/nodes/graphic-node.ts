@@ -18,6 +18,8 @@ export interface GraphicNodeParams extends VisualNodeParams {
 
 export interface ResolvedGraphicNodeState extends ResolvedVisualNodeState {
 	resolvedParams: ParamValues;
+	/** Thời điểm trên timeline (giây), cho hình thay đổi theo thời gian. */
+	timeSeconds: number;
 }
 
 export class GraphicNode extends VisualNode<
@@ -34,8 +36,11 @@ export class GraphicNode extends VisualNode<
 
 	getSource({
 		resolvedParams,
+		time,
 	}: {
 		resolvedParams: ParamValues;
+		/** Thời điểm trên timeline (giây). */
+		time?: number;
 	}): OffscreenCanvas {
 		const definition = getGraphicDefinition({
 			definitionId: this.params.definitionId,
@@ -43,6 +48,7 @@ export class GraphicNode extends VisualNode<
 		const cacheKey = JSON.stringify({
 			definitionId: this.params.definitionId,
 			params: resolvedParams,
+			dynamic: definition.cacheToken?.({ params: resolvedParams, time }) ?? null,
 		});
 		if (this.cachedSource && this.cachedKey === cacheKey) {
 			return this.cachedSource;
@@ -58,6 +64,7 @@ export class GraphicNode extends VisualNode<
 			params: resolvedParams,
 			width: DEFAULT_GRAPHIC_SOURCE_SIZE,
 			height: DEFAULT_GRAPHIC_SOURCE_SIZE,
+			time,
 		});
 
 		this.cachedKey = cacheKey;
